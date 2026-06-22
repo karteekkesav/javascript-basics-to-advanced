@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Typeahead Practice</title>
+  </head>
+  <body>
+    <h1>Typeahead</h1>
+    <input id="typeahead" placeholder="Search city" autocomplete="off" />
+    <ul id="suggestions"></ul>
+
+    <script>
+      const cities = ["Hyderabad", "Bengaluru", "Pune", "Chennai", "Delhi", "Mumbai"];
+      const input = document.getElementById("typeahead");
+      const suggestions = document.getElementById("suggestions");
+      let activeIndex = -1;
+      let visibleCities = [];
+
+      function render() {
+        suggestions.innerHTML = visibleCities.length
+          ? visibleCities
+              .map((city, index) => `<li ${index === activeIndex ? "style='font-weight:bold'" : ""}>${city}</li>`)
+              .join("")
+          : "<li>No results</li>";
+      }
+
+      input.addEventListener("input", () => {
+        const query = input.value.toLowerCase();
+        visibleCities = cities.filter((city) => city.toLowerCase().includes(query));
+        activeIndex = -1;
+        render();
+      });
+
+      input.addEventListener("keydown", (event) => {
+        if (!visibleCities.length) return;
+
+        if (event.key === "ArrowDown") {
+          activeIndex = Math.min(activeIndex + 1, visibleCities.length - 1);
+          render();
+        }
+
+        if (event.key === "ArrowUp") {
+          activeIndex = Math.max(activeIndex - 1, 0);
+          render();
+        }
+
+        if (event.key === "Enter" && activeIndex >= 0) {
+          input.value = visibleCities[activeIndex];
+          suggestions.innerHTML = "";
+        }
+      });
+    </script>
+  </body>
+</html>
+

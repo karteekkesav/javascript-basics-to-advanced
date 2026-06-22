@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DOM Events Interview Examples</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        line-height: 1.5;
+        margin: 24px;
+      }
+
+      section {
+        border: 1px solid #ddd;
+        margin-bottom: 20px;
+        padding: 16px;
+      }
+
+      button,
+      li {
+        cursor: pointer;
+      }
+
+      .box {
+        border: 1px solid #999;
+        margin-top: 8px;
+        padding: 12px;
+      }
+
+      .child {
+        background: #eef5ff;
+        border: 1px solid #8ab4f8;
+        margin-top: 8px;
+        padding: 8px;
+      }
+
+      #log {
+        background: #111;
+        color: #0f0;
+        min-height: 160px;
+        padding: 12px;
+        white-space: pre-wrap;
+      }
+
+      [data-theme="dark"] {
+        background: #1f2937;
+        color: #f9fafb;
+      }
+
+      [data-theme="dark"] section {
+        border-color: #4b5563;
+      }
+
+      .selected {
+        background: #dff7df;
+      }
+
+      [data-theme="dark"] .selected {
+        background: #14532d;
+      }
+
+      .modal-overlay {
+        align-items: center;
+        background: rgba(0, 0, 0, 0.55);
+        bottom: 0;
+        display: none;
+        justify-content: center;
+        left: 0;
+        position: fixed;
+        right: 0;
+        top: 0;
+      }
+
+      .modal-overlay.open {
+        display: flex;
+      }
+
+      .modal-content {
+        background: white;
+        color: #111;
+        max-width: 420px;
+        padding: 20px;
+      }
+
+      .practice-box {
+        background: #f5f5f5;
+        border: 1px solid #aaa;
+        color: #111;
+        margin-top: 8px;
+        padding: 12px;
+        width: 160px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>DOM Events Interview Examples</h1>
+
+    <p>
+      Click the buttons/list items below and watch the output panel. Messages
+      are also printed in the browser console.
+    </p>
+
+    <button id="clear-log">Clear Output</button>
+    <pre id="log"></pre>
+
+    <section>
+      <h2>1. Event Bubbling</h2>
+      <p>
+        Bubbling means the event starts from the clicked child and moves upward
+        to its parents.
+      </p>
+
+      <div id="bubble-parent" class="box">
+        Parent
+        <button id="bubble-child" class="child">Click child button</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Event Capturing</h2>
+      <p>
+        Capturing means the event is handled from parent down to child before
+        the bubbling phase.
+      </p>
+
+      <div id="capture-parent" class="box">
+        Parent
+        <button id="capture-child" class="child">Click child button</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Parent to Child Communication</h2>
+      <p>
+        In plain JavaScript, a parent can communicate with a child by updating
+        the child's text, attributes, dataset, or calling a child function.
+      </p>
+
+      <button id="parent-send-message">Parent sends message to child</button>
+      <div id="child-display" class="child">Child waiting for message...</div>
+    </section>
+
+    <section>
+      <h2>4. Child to Parent Communication</h2>
+      <p>
+        A child can communicate with a parent by dispatching an event. This is
+        similar to "events up" in component-based frameworks.
+      </p>
+
+      <div id="parent-listener" class="box">
+        Parent listening for child message
+        <button id="child-send-message" class="child">
+          Child sends custom event
+        </button>
+      </div>
+    </section>
+
+    <section>
+      <h2>5. Event Delegation</h2>
+      <p>
+        Event delegation means adding one listener to a parent and handling
+        clicks from child elements using event.target.
+      </p>
+
+      <ul id="categories">
+        <li data-category="cameras">Cameras</li>
+        <li data-category="shoes">Shoes</li>
+        <li data-category="laptops">Laptops</li>
+      </ul>
+
+      <button id="add-category">Add dynamic category</button>
+    </section>
+
+    <section>
+      <h2>6. Stop Event Propagation</h2>
+      <p>
+        stopPropagation() stops the event from moving further to parent
+        elements.
+      </p>
+
+      <div id="stop-parent" class="box">
+        Parent
+        <button id="stop-child" class="child">
+          Click child: parent will not run
+        </button>
+      </div>
+    </section>
+    <section>
+      <h2>7. preventDefault() vs stopPropagation()</h2>
+      <p>
+        preventDefault() stops browser default behavior. stopPropagation()
+        stops the event from reaching parent elements.
+      </p>
+
+      <form id="login-form">
+        <input placeholder="Name" />
+        <button>Submit</button>
+      </form>
+
+      <p>
+        <a id="profile-link" href="https://example.com">Profile link</a>
+      </p>
+
+      <div id="card" class="box">
+        Card parent
+        <a id="card-link" class="child" href="https://example.com">
+          Card link uses both methods
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <h2>8. Browser Storage</h2>
+      <p>
+        localStorage persists until manually cleared. sessionStorage lasts for
+        the current tab session. Cookies can be sent to the server with
+        matching requests.
+      </p>
+
+      <button id="save-local-storage">Save localStorage theme</button>
+      <button id="read-local-storage">Read localStorage theme</button>
+      <button id="remove-local-storage">Remove localStorage theme</button>
+
+      <br /><br />
+
+      <button id="save-session-storage">Save sessionStorage step</button>
+      <button id="read-session-storage">Read sessionStorage step</button>
+
+      <br /><br />
+
+      <button id="save-cookie">Save cookie language</button>
+      <button id="read-cookie">Read cookies</button>
+    </section>
+
+    <section>
+      <h2>9. Coding Practice Implementations</h2>
+
+      <h3>1. List using event delegation</h3>
+      <input id="practice-item-input" placeholder="Add list item" />
+      <button id="practice-add-item">Add item</button>
+      <ul id="practice-list">
+        <li>Learn bubbling</li>
+        <li>Learn capturing</li>
+      </ul>
+
+      <h3>2. Modal closes on outside click</h3>
+      <button id="open-modal">Open Modal</button>
+      <div id="modal-overlay" class="modal-overlay">
+        <div id="modal-content" class="modal-content">
+          <h4>Interview Modal</h4>
+          <p>Click outside this box to close. Clicking inside will not close.</p>
+          <button id="close-modal">Close</button>
+        </div>
+      </div>
+
+      <h3>3. Theme stored in localStorage</h3>
+      <button id="toggle-theme">Toggle Theme</button>
+
+      <h3>4. target vs currentTarget</h3>
+      <div id="target-parent" class="box">
+        Parent listener is attached here
+        <button id="target-child" class="child">Click child</button>
+      </div>
+
+      <h3>5. Layout reads and writes</h3>
+      <p>
+        Bad example mixes DOM writes and layout reads repeatedly. Better example
+        reads once and writes once.
+      </p>
+      <button id="bad-layout">Bad layout loop</button>
+      <button id="better-layout">Better layout update</button>
+      <div id="layout-box" class="practice-box">Resize me</div>
+    </section>
+
+    <script>
+      const logBox = document.getElementById("log");
+
+      // Helper function: prints messages both on the page and in console.
+      function log(message) {
+        console.log(message);
+        logBox.textContent += `${message}\n`;
+      }
+
+      document.getElementById("clear-log").addEventListener("click", () => {
+        logBox.textContent = "";
+      });
+
+      /*
+        1. EVENT BUBBLING
+        When you click the child button:
+        1. child listener runs first
+        2. parent listener runs second
+        This is bubbling: child -> parent.
+      */
+      document.getElementById("bubble-parent").addEventListener("click", () => {
+        log("Bubbling: parent clicked");
+      });
+
+      document.getElementById("bubble-child").addEventListener("click", () => {
+        log("Bubbling: child clicked");
+      });
+
+      /*
+        2. EVENT CAPTURING
+        The third argument { capture: true } makes the parent listener run
+        during the capturing phase.
+
+        When you click the child:
+        1. parent capture listener runs first
+        2. child listener runs second
+      */
+      document.getElementById("capture-parent").addEventListener(
+        "click",
+        () => {
+          log("Capturing: parent runs first");
+        },
+        { capture: true },
+      );
+
+      document.getElementById("capture-child").addEventListener("click", () => {
+        log("Capturing: child runs after parent capture");
+      });
+
+      /*
+        3. PARENT TO CHILD COMMUNICATION
+        Parent gets the child element and updates it.
+        Interview idea: data goes from parent to child.
+      */
+      document
+        .getElementById("parent-send-message")
+        .addEventListener("click", () => {
+          const childDisplay = document.getElementById("child-display");
+
+          // Parent updates child's text.
+          childDisplay.textContent = "Message from parent: Learn DOM events";
+
+          // Parent can also pass data through dataset.
+          childDisplay.dataset.message = "Stored using data-message";
+
+          log(`Parent to child: ${childDisplay.textContent}`);
+          log(`Child dataset value: ${childDisplay.dataset.message}`);
+        });
+
+      /*
+        4. CHILD TO PARENT COMMUNICATION
+        Child dispatches a CustomEvent.
+        Parent listens for that event and reads event.detail.
+        Interview idea: child sends information upward using events.
+      */
+      const parentListener = document.getElementById("parent-listener");
+      const childSendMessage = document.getElementById("child-send-message");
+
+      parentListener.addEventListener("childMessage", (event) => {
+        log(`Child to parent: ${event.detail.message}`);
+      });
+
+      childSendMessage.addEventListener("click", () => {
+        const childEvent = new CustomEvent("childMessage", {
+          bubbles: true,
+          detail: {
+            message: "Hello parent, this came from child",
+          },
+        });
+
+        childSendMessage.dispatchEvent(childEvent);
+      });
+
+      /*
+        5. EVENT DELEGATION
+        We attach one click listener to the parent ul.
+        It can handle clicks on all li items, even newly added li items.
+      */
+      const categories = document.getElementById("categories");
+
+      categories.addEventListener("click", (event) => {
+        // event.target is the actual clicked element.
+        if (event.target.matches("li")) {
+          log(`Delegation: clicked ${event.target.dataset.category}`);
+        }
+      });
+
+      document.getElementById("add-category").addEventListener("click", () => {
+        const newItem = document.createElement("li");
+        newItem.dataset.category = "watches";
+        newItem.textContent = "Watches";
+        categories.append(newItem);
+
+        log("Delegation: dynamic Watches item added");
+      });
+
+      /*
+        6. STOP EVENT PROPAGATION
+        Normally, clicking the child would also trigger the parent listener.
+        event.stopPropagation() stops the event before it reaches the parent.
+      */
+      document.getElementById("stop-parent").addEventListener("click", () => {
+        log("Stop propagation: parent clicked");
+      });
+
+      document
+        .getElementById("stop-child")
+        .addEventListener("click", (event) => {
+          event.stopPropagation();
+          log("Stop propagation: child clicked only");
+        });
+
+      /*
+        7. PREVENT DEFAULT VS STOP PROPAGATION
+        preventDefault() stops browser default behavior.
+        stopPropagation() stops the event from moving to parent elements.
+      */
+      const form = document.getElementById("login-form");
+
+      form.addEventListener("submit", (event) => {
+        // Stops the form's default page refresh/navigation behavior.
+        event.preventDefault();
+
+        log("preventDefault: form submitted with JavaScript");
+      });
+
+      document.getElementById("profile-link").addEventListener("click", (event) => {
+        // Stops the link from navigating to https://example.com.
+        event.preventDefault();
+
+        log("preventDefault: link navigation stopped");
+      });
+
+      document.getElementById("card").addEventListener("click", () => {
+        log("Both methods demo: card parent clicked");
+      });
+
+      document.getElementById("card-link").addEventListener("click", (event) => {
+        // Stops link navigation.
+        event.preventDefault();
+
+        // Stops the click from bubbling to the card parent.
+        event.stopPropagation();
+
+        log("Both methods demo: link handled manually");
+      });
+
+      /*
+        8. BROWSER STORAGE
+        localStorage:
+        - persists until manually removed
+        - survives refresh, tab close, and browser restart
+        - good for non-sensitive preferences like theme
+      */
+      document
+        .getElementById("save-local-storage")
+        .addEventListener("click", () => {
+          localStorage.setItem("theme", "dark");
+          log("localStorage: theme saved as dark");
+        });
+
+      document
+        .getElementById("read-local-storage")
+        .addEventListener("click", () => {
+          log(`localStorage theme: ${localStorage.getItem("theme")}`);
+        });
+
+      document
+        .getElementById("remove-local-storage")
+        .addEventListener("click", () => {
+          localStorage.removeItem("theme");
+          log("localStorage: theme removed");
+        });
+
+      /*
+        sessionStorage:
+        - survives page refresh
+        - cleared when the tab is closed
+        - separate for each browser tab
+      */
+      document
+        .getElementById("save-session-storage")
+        .addEventListener("click", () => {
+          sessionStorage.setItem("checkoutStep", "2");
+          log("sessionStorage: checkoutStep saved as 2");
+        });
+
+      document
+        .getElementById("read-session-storage")
+        .addEventListener("click", () => {
+          log(
+            `sessionStorage checkoutStep: ${sessionStorage.getItem(
+              "checkoutStep",
+            )}`,
+          );
+        });
+
+      /*
+        Cookies:
+        - small browser-stored values
+        - can have expiry using max-age
+        - can be sent automatically to the server with matching requests
+      */
+      document.getElementById("save-cookie").addEventListener("click", () => {
+        document.cookie = "language=en; max-age=3600; path=/";
+        log("cookie: language=en saved for 1 hour");
+      });
+
+      document.getElementById("read-cookie").addEventListener("click", () => {
+        log(`cookies: ${document.cookie}`);
+      });
+
+      /*
+        CODING PRACTICE 1: LIST USING EVENT DELEGATION
+        One click listener is attached to the parent ul.
+        It handles clicks for existing li items and newly added li items.
+      */
+      const practiceInput = document.getElementById("practice-item-input");
+      const practiceList = document.getElementById("practice-list");
+
+      document.getElementById("practice-add-item").addEventListener("click", () => {
+        const text = practiceInput.value.trim();
+
+        if (!text) {
+          log("Practice list: enter text before adding");
+          return;
+        }
+
+        const item = document.createElement("li");
+        item.textContent = text;
+        practiceList.append(item);
+        practiceInput.value = "";
+
+        log(`Practice list: added "${text}"`);
+      });
+
+      practiceList.addEventListener("click", (event) => {
+        if (event.target.matches("li")) {
+          event.target.classList.toggle("selected");
+          log(`Practice list delegation: clicked "${event.target.textContent}"`);
+        }
+      });
+
+      /*
+        CODING PRACTICE 2: MODAL CLOSES ON OUTSIDE CLICK
+        The overlay covers the page.
+        If event.target is the overlay itself, the user clicked outside content.
+      */
+      const modalOverlay = document.getElementById("modal-overlay");
+
+      document.getElementById("open-modal").addEventListener("click", () => {
+        modalOverlay.classList.add("open");
+        log("Modal: opened");
+      });
+
+      document.getElementById("close-modal").addEventListener("click", () => {
+        modalOverlay.classList.remove("open");
+        log("Modal: closed using close button");
+      });
+
+      modalOverlay.addEventListener("click", (event) => {
+        if (event.target === event.currentTarget) {
+          modalOverlay.classList.remove("open");
+          log("Modal: closed by outside click");
+        }
+      });
+
+      /*
+        CODING PRACTICE 3: STORE THEME IN LOCALSTORAGE
+        Theme is stored as a non-sensitive preference.
+        On page load, saved theme is restored.
+      */
+      const savedTheme = localStorage.getItem("practice-theme") || "light";
+      document.body.dataset.theme = savedTheme;
+      log(`Theme loaded from localStorage: ${savedTheme}`);
+
+      document.getElementById("toggle-theme").addEventListener("click", () => {
+        const nextTheme = document.body.dataset.theme === "dark" ? "light" : "dark";
+
+        document.body.dataset.theme = nextTheme;
+        localStorage.setItem("practice-theme", nextTheme);
+
+        log(`Theme saved to localStorage: ${nextTheme}`);
+      });
+
+      /*
+        CODING PRACTICE 4: TARGET VS CURRENTTARGET
+        target is the actual clicked element.
+        currentTarget is the element where this listener is attached.
+      */
+      document.getElementById("target-parent").addEventListener("click", (event) => {
+        log(`target demo target: ${event.target.id || event.target.tagName}`);
+        log(`target demo currentTarget: ${event.currentTarget.id}`);
+      });
+
+      /*
+        CODING PRACTICE 5: LAYOUT READS AND WRITES
+        Reading layout values like offsetWidth after changing styles can force
+        the browser to recalculate layout. Repeating that pattern can hurt performance.
+      */
+      const layoutBox = document.getElementById("layout-box");
+
+      document.getElementById("bad-layout").addEventListener("click", () => {
+        for (let i = 0; i < 5; i++) {
+          layoutBox.style.width = `${160 + i * 20}px`; // write
+          log(`Bad layout read ${i + 1}: ${layoutBox.offsetWidth}px`); // read
+        }
+      });
+
+      document.getElementById("better-layout").addEventListener("click", () => {
+        const currentWidth = layoutBox.offsetWidth; // read once
+        const nextWidth = currentWidth + 40;
+
+        layoutBox.style.width = `${nextWidth}px`; // write once
+        log(`Better layout update: ${currentWidth}px -> ${nextWidth}px`);
+      });
+    </script>
+  </body>
+</html>

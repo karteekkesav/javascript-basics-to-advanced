@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo List Practice</title>
+  </head>
+  <body>
+    <h1>Todo List</h1>
+    <form id="todo-form">
+      <input id="todo-input" placeholder="Add todo" />
+      <button>Add</button>
+    </form>
+    <div>
+      <button data-filter="all">All</button>
+      <button data-filter="active">Active</button>
+      <button data-filter="completed">Completed</button>
+    </div>
+    <ul id="todo-list"></ul>
+
+    <script>
+      let todos = [];
+      let filter = "all";
+      let nextId = 1;
+
+      const form = document.getElementById("todo-form");
+      const input = document.getElementById("todo-input");
+      const list = document.getElementById("todo-list");
+
+      function getVisibleTodos() {
+        if (filter === "active") return todos.filter((todo) => !todo.completed);
+        if (filter === "completed") return todos.filter((todo) => todo.completed);
+        return todos;
+      }
+
+      function render() {
+        list.innerHTML = getVisibleTodos()
+          .map((todo) => {
+            return `
+              <li>
+                <label>
+                  <input type="checkbox" data-action="toggle" data-id="${todo.id}" ${todo.completed ? "checked" : ""} />
+                  ${todo.text}
+                </label>
+                <button data-action="delete" data-id="${todo.id}">Delete</button>
+              </li>
+            `;
+          })
+          .join("");
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+
+        todos = [...todos, { id: nextId++, text, completed: false }];
+        input.value = "";
+        render();
+      });
+
+      list.addEventListener("click", (event) => {
+        const id = Number(event.target.dataset.id);
+        const action = event.target.dataset.action;
+
+        if (action === "toggle") {
+          todos = todos.map((todo) =>
+            todo.id === id ? { ...todo, completed: !todo.completed } : todo,
+          );
+        }
+
+        if (action === "delete") {
+          todos = todos.filter((todo) => todo.id !== id);
+        }
+
+        render();
+      });
+
+      document.addEventListener("click", (event) => {
+        if (!event.target.matches("[data-filter]")) return;
+        filter = event.target.dataset.filter;
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>

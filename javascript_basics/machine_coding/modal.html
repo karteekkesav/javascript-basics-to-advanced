@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modal Practice</title>
+    <style>
+      .hidden { display: none; }
+      .backdrop {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: rgb(0 0 0 / 40%);
+      }
+      .modal {
+        padding: 16px;
+        background: white;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Modal</h1>
+    <button id="open">Open Modal</button>
+    <div id="backdrop" class="backdrop hidden">
+      <div class="modal" role="dialog" aria-modal="true">
+        <h2>Interview Tip</h2>
+        <p>Close on button, outside click, or Escape.</p>
+        <button id="close">Close</button>
+      </div>
+    </div>
+
+    <script>
+      const openButton = document.getElementById("open");
+      const closeButton = document.getElementById("close");
+      const backdrop = document.getElementById("backdrop");
+
+      function openModal() {
+        backdrop.classList.remove("hidden");
+      }
+
+      function closeModal() {
+        backdrop.classList.add("hidden");
+      }
+
+      openButton.addEventListener("click", openModal);
+      closeButton.addEventListener("click", closeModal);
+
+      backdrop.addEventListener("click", (event) => {
+        if (event.target === backdrop) closeModal();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") closeModal();
+      });
+    </script>
+  </body>
+</html>
+

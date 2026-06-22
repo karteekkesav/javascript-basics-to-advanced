@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pagination Practice</title>
+  </head>
+  <body>
+    <h1>Pagination</h1>
+    <ul id="list"></ul>
+    <button id="prev">Previous</button>
+    <span id="page"></span>
+    <button id="next">Next</button>
+
+    <script>
+      const items = Array.from({ length: 23 }, (_, index) => `Item ${index + 1}`);
+      const pageSize = 5;
+      const totalPages = Math.ceil(items.length / pageSize);
+      let page = 1;
+
+      const list = document.getElementById("list");
+      const pageText = document.getElementById("page");
+      const prev = document.getElementById("prev");
+      const next = document.getElementById("next");
+
+      function render() {
+        const start = (page - 1) * pageSize;
+        const visibleItems = items.slice(start, start + pageSize);
+
+        list.innerHTML = visibleItems.map((item) => `<li>${item}</li>`).join("");
+        pageText.textContent = `Page ${page} of ${totalPages}`;
+        prev.disabled = page === 1;
+        next.disabled = page === totalPages;
+      }
+
+      prev.addEventListener("click", () => {
+        page = Math.max(1, page - 1);
+        render();
+      });
+
+      next.addEventListener("click", () => {
+        page = Math.min(totalPages, page + 1);
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>
+

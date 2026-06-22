@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Accordion Practice</title>
+  </head>
+  <body>
+    <h1>Accordion</h1>
+    <div id="accordion"></div>
+
+    <script>
+      const questions = [
+        { title: "What is closure?", body: "A function remembering outer variables." },
+        { title: "What is debounce?", body: "Wait until repeated events stop." },
+        { title: "What is event delegation?", body: "Handle child events from a parent." },
+      ];
+
+      const accordion = document.getElementById("accordion");
+      let openIndex = 0;
+
+      function render() {
+        accordion.innerHTML = questions
+          .map((item, index) => {
+            const isOpen = index === openIndex;
+            return `
+              <section>
+                <button data-index="${index}">${item.title}</button>
+                ${isOpen ? `<p>${item.body}</p>` : ""}
+              </section>
+            `;
+          })
+          .join("");
+      }
+
+      accordion.addEventListener("click", (event) => {
+        if (!event.target.matches("[data-index]")) return;
+        const index = Number(event.target.dataset.index);
+        openIndex = openIndex === index ? -1 : index;
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>
+

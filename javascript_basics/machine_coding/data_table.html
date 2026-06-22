@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data Table Practice</title>
+  </head>
+  <body>
+    <h1>Data Table</h1>
+    <input id="filter" placeholder="Filter by name" />
+    <table>
+      <thead>
+        <tr>
+          <th><button data-sort="name">Name</button></th>
+          <th><button data-sort="score">Score</button></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <script>
+      const users = [
+        { name: "Ravi", score: 80 },
+        { name: "Asha", score: 95 },
+        { name: "Meera", score: 75 },
+      ];
+
+      const rows = document.getElementById("rows");
+      const filter = document.getElementById("filter");
+      let sortKey = "name";
+      let direction = "asc";
+
+      function getVisibleUsers() {
+        const query = filter.value.toLowerCase();
+        const filteredUsers = users.filter((user) =>
+          user.name.toLowerCase().includes(query),
+        );
+
+        return [...filteredUsers].sort((a, b) => {
+          const multiplier = direction === "asc" ? 1 : -1;
+
+          if (a[sortKey] > b[sortKey]) {
+            return multiplier;
+          }
+
+          if (a[sortKey] < b[sortKey]) {
+            return -multiplier;
+          }
+
+          return 0;
+        });
+      }
+
+      function render() {
+        rows.innerHTML = getVisibleUsers()
+          .map((user) => `<tr><td>${user.name}</td><td>${user.score}</td></tr>`)
+          .join("");
+      }
+
+      document.addEventListener("click", (event) => {
+        if (!event.target.matches("[data-sort]")) return;
+        const nextSortKey = event.target.dataset.sort;
+        direction = sortKey === nextSortKey && direction === "asc" ? "desc" : "asc";
+        sortKey = nextSortKey;
+        render();
+      });
+
+      filter.addEventListener("input", render);
+      render();
+    </script>
+  </body>
+</html>

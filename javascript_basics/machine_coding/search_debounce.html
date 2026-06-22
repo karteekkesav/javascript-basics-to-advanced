@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Search Debounce Practice</title>
+  </head>
+  <body>
+    <h1>Search with Debounce</h1>
+    <input id="search" placeholder="Search skills" />
+    <ul id="results"></ul>
+
+    <script>
+      const skills = ["HTML", "CSS", "JavaScript", "React", "Redux", "Node"];
+      const search = document.getElementById("search");
+      const results = document.getElementById("results");
+
+      function debounce(fn, delay) {
+        let timer;
+
+        return function (...args) {
+          clearTimeout(timer);
+          timer = setTimeout(() => fn(...args), delay);
+        };
+      }
+
+      function render(items) {
+        results.innerHTML = items.length
+          ? items.map((item) => `<li>${item}</li>`).join("")
+          : "<li>No results</li>";
+      }
+
+      const handleSearch = debounce((event) => {
+        const query = event.target.value.toLowerCase();
+        const filteredSkills = skills.filter((skill) =>
+          skill.toLowerCase().includes(query),
+        );
+        render(filteredSkills);
+      }, 300);
+
+      search.addEventListener("input", handleSearch);
+      render(skills);
+    </script>
+  </body>
+</html>
+

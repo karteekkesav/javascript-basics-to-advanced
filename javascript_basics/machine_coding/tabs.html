@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tabs Practice</title>
+  </head>
+  <body>
+    <h1>Tabs</h1>
+    <div id="tabs">
+      <button data-tab="html">HTML</button>
+      <button data-tab="css">CSS</button>
+      <button data-tab="js">JavaScript</button>
+    </div>
+    <p id="panel"></p>
+
+    <script>
+      const content = {
+        html: "HTML creates page structure.",
+        css: "CSS styles the page.",
+        js: "JavaScript adds behavior.",
+      };
+
+      const tabs = document.getElementById("tabs");
+      const panel = document.getElementById("panel");
+      let activeTab = "html";
+
+      function render() {
+        panel.textContent = content[activeTab];
+
+        document.querySelectorAll("[data-tab]").forEach((button) => {
+          button.disabled = button.dataset.tab === activeTab;
+        });
+      }
+
+      tabs.addEventListener("click", (event) => {
+        if (!event.target.matches("[data-tab]")) return;
+        activeTab = event.target.dataset.tab;
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>
+
