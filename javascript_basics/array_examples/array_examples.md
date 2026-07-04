@@ -2027,6 +2027,92 @@ Interview point: this approach is simple and clear when you need all missing num
 
 Problem: find two indexes where the values add up to the target.
 
+This question was asked in an HCL interview.
+
+### Brute Force Approach
+
+This is the simple loop-based solution.
+
+```js
+function twoSum(nums, target) {
+  for (let i = 0; i < nums.length; i++) {
+    for (let j = i + 1; j < nums.length; j++) {
+      if (nums[i] + nums[j] === target) {
+        return [i, j];
+      }
+    }
+  }
+
+  return [];
+}
+
+console.log(twoSum([2, 7, 11, 15], 9)); // [0, 1]
+```
+
+How it works:
+
+- Outer loop picks the first number.
+- Inner loop checks every number after it.
+- If `nums[i] + nums[j] === target`, return both indexes.
+- If no pair is found, return an empty array.
+
+Dry run:
+
+```js
+nums = [2, 7, 11, 15]
+target = 9
+```
+
+First outer loop:
+
+```js
+i = 0
+nums[i] = 2
+```
+
+Inner loop:
+
+```js
+j = 1
+nums[j] = 7
+```
+
+Check:
+
+```txt
+nums[i] + nums[j] === target
+2 + 7 === 9
+true
+```
+
+So the answer is:
+
+```js
+[0, 1]
+```
+
+Interview answer:
+
+```txt
+This brute-force solution checks every possible pair. It is easy to understand, but it is not the most optimized solution.
+```
+
+Time complexity:
+
+```txt
+O(n^2)
+```
+
+Space complexity:
+
+```txt
+O(1)
+```
+
+### Optimized Approach Using Object Lookup
+
+The optimized approach stores already visited values in an object.
+
 ```js
 const nums = [2, 7, 11, 15];
 const target = 9;
@@ -2057,7 +2143,25 @@ Explanation:
 - Needed value is `2`.
 - `2` already exists, so answer is `[0, 1]`.
 
-This is a classic interview problem because it tests arrays, objects, loops, and lookup logic.
+Time complexity:
+
+```txt
+O(n)
+```
+
+Space complexity:
+
+```txt
+O(n)
+```
+
+Best interview answer:
+
+```txt
+First explain the brute-force approach because it is simple. Then improve it using an object or Map to reduce time complexity from O(n^2) to O(n).
+```
+
+This is a classic interview problem because it tests arrays, objects, loops, indexes, and lookup logic.
 
 ## Quick Method Summary
 
