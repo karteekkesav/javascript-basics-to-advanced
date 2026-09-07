@@ -399,6 +399,99 @@ Output:
 
 Reason: `let` creates a new binding for each loop iteration.
 
+### Closure problems and fixes
+
+Common problem with `var`:
+
+```js
+for (var i = 1; i <= 3; i++) {
+  setTimeout(() => console.log(i), 1000);
+}
+```
+
+Output:
+
+```js
+4
+4
+4
+```
+
+Reason:
+
+```txt
+var is function-scoped.
+All callbacks share the same i.
+By the time callbacks run, the loop has finished and i is 4.
+```
+
+Fix with `let`:
+
+```js
+for (let i = 1; i <= 3; i++) {
+  setTimeout(() => console.log(i), 1000);
+}
+```
+
+Output:
+
+```js
+1
+2
+3
+```
+
+Fix with IIFE:
+
+```js
+for (var i = 1; i <= 3; i++) {
+  (function (currentValue) {
+    setTimeout(() => console.log(currentValue), 1000);
+  })(i);
+}
+```
+
+Interview answer:
+
+```txt
+The common closure problem is that closures remember variables from lexical scope. In loops with var, all callbacks share the same variable, so they print the final value. Use let or IIFE to create a separate binding per iteration.
+```
+
+### Closures and garbage collection
+
+Closures can keep variables alive longer than expected.
+
+```js
+function createHandler() {
+  const largeData = new Array(100000).fill("data");
+
+  return function handleClick() {
+    console.log(largeData.length);
+  };
+}
+
+let handler = createHandler();
+handler(); // 100000
+
+handler = null;
+```
+
+`largeData` stays in memory while `handler` still references the returned function.
+
+After:
+
+```js
+handler = null;
+```
+
+the function is no longer reachable, so the closure and `largeData` can be garbage collected.
+
+Interview answer:
+
+```txt
+Closures are related to garbage collection because a closure keeps its lexical environment alive. If a closed-over variable is still reachable through a function, it will not be garbage collected. This is useful for private state, but long-lived closures can cause memory leaks if they keep large unused data.
+```
+
 ## 7. Currying
 
 ### What is currying?
@@ -515,6 +608,97 @@ const boundIntroduce = introduce.bind(person);
 console.log(boundIntroduce("Bengaluru", "Lead"));
 ```
 
+### Realtime uses of `call` and `apply`
+
+Use `call` and `apply` when you want to run a function immediately with a specific `this`.
+
+```txt
+call  -> arguments one by one
+apply -> arguments as an array
+```
+
+Method borrowing:
+
+```js
+const user = {
+  name: "Asha",
+  introduce(city, role) {
+    return `${this.name} from ${city} works as ${role}`;
+  },
+};
+
+const employee = {
+  name: "Ravi",
+};
+
+console.log(user.introduce.call(employee, "Hyderabad", "Developer"));
+// Ravi from Hyderabad works as Developer
+```
+
+Same with `apply`:
+
+```js
+const args = ["Pune", "Engineer"];
+
+console.log(user.introduce.apply(employee, args));
+// Ravi from Pune works as Engineer
+```
+
+Reusable utility function:
+
+```js
+function getProfile(label) {
+  return `${label}: ${this.name} - ${this.role}`;
+}
+
+const admin = { name: "Meera", role: "Admin" };
+const customer = { name: "Kiran", role: "Customer" };
+
+console.log(getProfile.call(admin, "Profile"));
+console.log(getProfile.call(customer, "Profile"));
+```
+
+Array-like object conversion:
+
+```js
+function printArguments() {
+  const args = Array.prototype.slice.call(arguments);
+  console.log(args);
+}
+
+printArguments("React", "JavaScript", "CSS");
+```
+
+Older `apply` pattern:
+
+```js
+const numbers = [10, 50, 20];
+
+console.log(Math.max.apply(null, numbers)); // 50
+```
+
+Modern way:
+
+```js
+console.log(Math.max(...numbers)); // 50
+```
+
+Arrow function warning:
+
+```js
+const showName = () => {
+  console.log(this.name);
+};
+
+showName.call({ name: "Asha" }); // undefined
+```
+
+Interview answer:
+
+```txt
+call and apply immediately invoke a function with a specific this value. call passes arguments individually, while apply passes arguments as an array. They are useful for method borrowing, reusable utility functions, custom handler context, array-like objects, and older patterns like Math.max.apply.
+```
+
 ## 9. Objects
 
 ### What is an object?
@@ -554,7 +738,7 @@ Each `{}` creates a new object in memory.
 
 ### Shallow copy vs deep copy
 
-Shallow copy copies only the first level.
+Shallow copy copies only the first level. Nested objects are still shared by reference.
 
 ```js
 const user = {
@@ -563,18 +747,74 @@ const user = {
 };
 
 const copy = { ...user };
+
+copy.name = "Ravi";
 copy.address.city = "Pune";
 
+console.log(user.name); // Asha
 console.log(user.address.city); // Pune
+```
+
+`name` is copied separately, but `address` is shared.
+
+Visual:
+
+```txt
+user.address ─┐
+              ├── same nested object
+copy.address ─┘
 ```
 
 Deep copy copies nested objects too.
 
 ```js
 const deepCopy = structuredClone(user);
+
+deepCopy.address.city = "Bengaluru";
+
+console.log(user.address.city); // Pune
+console.log(deepCopy.address.city); // Bengaluru
 ```
 
-Interview point: `JSON.parse(JSON.stringify(obj))` loses functions, `undefined`, `Date`, `Map`, and `Set`.
+Array shallow-copy example:
+
+```js
+const users = [
+  { name: "Asha", city: "Hyderabad" },
+  { name: "Ravi", city: "Pune" },
+];
+
+const copiedUsers = [...users];
+
+copiedUsers[0].city = "Bengaluru";
+
+console.log(users[0].city); // Bengaluru
+```
+
+The array is copied, but the objects inside are still shared.
+
+Correct immutable update:
+
+```js
+const updatedUsers = users.map((user, index) => {
+  if (index === 0) {
+    return {
+      ...user,
+      city: "Bengaluru",
+    };
+  }
+
+  return user;
+});
+```
+
+Interview point: spread syntax and `Object.assign()` create shallow copies. `structuredClone()` can create deep copies for many normal data structures. `JSON.parse(JSON.stringify(obj))` is an older deep-copy trick, but it loses functions, `undefined`, `Date`, `Map`, and `Set`.
+
+Best interview answer:
+
+```txt
+A shallow copy copies only the first level of an object or array. Nested objects are still shared by reference. A deep copy copies nested objects also, so changes in the copy do not affect the original.
+```
 
 ### `Object.keys`, `Object.values`, and `Object.entries`
 
@@ -757,7 +997,173 @@ console.log(user.sayName()); // Asha
 
 Interview point: JavaScript classes are syntax over prototype-based inheritance.
 
+### Real project use of prototypes
+
+Prototypes are used to share methods between objects instead of copying the same method for every object.
+
+```js
+function User(name) {
+  this.name = name;
+}
+
+User.prototype.sayHello = function () {
+  return `Hello, ${this.name}`;
+};
+
+const user1 = new User("Asha");
+const user2 = new User("Ravi");
+
+console.log(user1.sayHello()); // Hello, Asha
+console.log(user2.sayHello()); // Hello, Ravi
+```
+
+`sayHello` exists once on `User.prototype`, and both objects reuse it.
+
+Interview answer:
+
+```txt
+Prototypes are used for shared methods, prototype chain lookup, built-in methods like Array.prototype.map, polyfills, libraries, and class behavior behind the scenes.
+```
+
+### What is a polyfill?
+
+A polyfill is fallback code that adds a missing modern JavaScript feature in older environments.
+
+Example polyfill:
+
+```js
+if (!Array.prototype.includes) {
+  Array.prototype.includes = function (searchValue) {
+    for (let i = 0; i < this.length; i++) {
+      if (this[i] === searchValue) {
+        return true;
+      }
+    }
+
+    return false;
+  };
+}
+```
+
+Important point:
+
+```txt
+Only add the polyfill if the feature does not already exist.
+```
+
+Common examples:
+
+- `Array.prototype.includes`
+- `Promise`
+- `fetch`
+- `Object.assign`
+- `String.prototype.startsWith`
+
+### How React apps handle polyfills
+
+React itself does not directly solve polyfills. React apps usually rely on build tools and polyfill libraries.
+
+Common tools:
+
+- Babel
+- Vite
+- Webpack
+- Next.js
+- `core-js`
+- `regenerator-runtime`
+- `browserslist`
+
+Babel converts modern syntax:
+
+```js
+const greet = (name) => `Hello ${name}`;
+```
+
+into older syntax:
+
+```js
+var greet = function (name) {
+  return "Hello " + name;
+};
+```
+
+But missing browser APIs may still need polyfills.
+
+Interview answer:
+
+```txt
+React apps usually handle polyfills through Babel/build tools, browserslist, and libraries like core-js. Babel transpiles syntax, while polyfills provide missing browser APIs such as Promise, fetch, Object.assign, or Array.prototype.includes.
+```
+
 ## 12. Async JavaScript
+
+### How JavaScript executes code
+
+JavaScript execution has two main phases:
+
+```txt
+1. Creation phase
+2. Execution phase
+```
+
+During creation phase:
+
+```txt
+var variables -> stored as undefined
+function declarations -> stored as full functions
+```
+
+During execution phase:
+
+```txt
+Code runs line by line.
+Function calls go onto the call stack.
+Finished functions are removed from the call stack.
+```
+
+Visual:
+
+```txt
+Global Execution Context
+├── Memory / Creation Phase
+└── Code / Execution Phase
+```
+
+Call stack example:
+
+```txt
+Call Stack
+┌───────────────┐
+│ add()         │
+├───────────────┤
+│ calculate()   │
+├───────────────┤
+│ Global        │
+└───────────────┘
+```
+
+Async runtime visual:
+
+```txt
+JavaScript Runtime
+
+Call Stack <-> Event Loop <-> Callback Queue
+
+Web APIs:
+setTimeout, DOM events, fetch
+```
+
+Promise callbacks go to the microtask queue.
+
+Timer callbacks go to the callback queue.
+
+Microtasks run before timer callbacks.
+
+Interview answer:
+
+```txt
+JavaScript creates a global execution context, allocates memory in the creation phase, then executes code line by line. Function calls are pushed to the call stack and popped when done. Async work is handled by Web APIs, callbacks wait in queues, and the event loop moves them to the call stack when it is empty. Promise microtasks run before setTimeout callbacks.
+```
 
 ### Synchronous vs asynchronous code
 

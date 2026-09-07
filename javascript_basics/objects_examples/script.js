@@ -260,6 +260,30 @@ copiedUser.address.city = "Mumbai";
 console.log(originalUser.name); // Diya - top-level property was copied.
 console.log(originalUser.address.city); // Mumbai - nested object is still shared.
 
+const usersForShallowCopy = [
+  { name: "Asha", city: "Hyderabad" },
+  { name: "Ravi", city: "Pune" },
+];
+
+const copiedUsersForShallowCopy = [...usersForShallowCopy];
+copiedUsersForShallowCopy[0].city = "Bengaluru";
+
+console.log(usersForShallowCopy[0].city); // Bengaluru - nested object is shared.
+
+const updatedUsersWithoutMutation = usersForShallowCopy.map((user, index) => {
+  if (index === 0) {
+    return {
+      ...user,
+      city: "Chennai",
+    };
+  }
+
+  return user;
+});
+
+console.log(usersForShallowCopy[0].city); // Bengaluru - original stays as it was.
+console.log(updatedUsersWithoutMutation[0].city); // Chennai - copied object changed.
+
 /* 12. Deep copy with structuredClone */
 const deepOriginal = {
   name: "Arjun",

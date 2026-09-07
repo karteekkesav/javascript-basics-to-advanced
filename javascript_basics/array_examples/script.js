@@ -105,6 +105,7 @@ const ages = [12, 18, 25, 15, 30];
 const adults = ages.filter((age) => age >= 18);
 
 console.log(adults); // [ 18, 25, 30 ]
+console.log(ages); // [ 12, 18, 25, 15, 30 ] - filter does not mutate the original array.
 
 /* 6. reduce */
 const cartPrices = [499, 999, 1499];
@@ -149,6 +150,27 @@ console.log(skills.indexOf("Node")); // -1 - item was not found.
 console.log(skills.includes("React")); // true
 console.log(skills.includes("Angular")); // false
 
+const duplicateSkills = ["HTML", "CSS", "JavaScript", "React", "JavaScript"];
+const javascriptIndexes = [];
+
+duplicateSkills.forEach((skill, index) => {
+  if (skill === "JavaScript") {
+    javascriptIndexes.push(index);
+  }
+});
+
+console.log(duplicateSkills.indexOf("JavaScript")); // 2 - first matching index.
+console.log(duplicateSkills.lastIndexOf("JavaScript")); // 4 - last matching index.
+console.log(javascriptIndexes); // [ 2, 4 ] - all matching indexes.
+
+const indexExampleUsers = [
+  { id: 1, name: "Asha" },
+  { id: 2, name: "Ravi" },
+];
+
+console.log(indexExampleUsers.indexOf({ id: 2, name: "Ravi" })); // -1 - different object reference.
+console.log(indexExampleUsers.findIndex((user) => user.id === 2)); // 1 - condition matched.
+
 /* 12. slice */
 const letters = ["a", "b", "c", "d", "e"];
 const middleLetters = letters.slice(1, 4);
@@ -171,6 +193,16 @@ console.log(scores); // [ 7, 25, 45, 80, 100 ] - ascending order.
 
 scores.sort((a, b) => b - a);
 console.log(scores); // [ 100, 80, 45, 25, 7 ] - descending order.
+
+const namesToSort = ["Ravi", "Asha", "Meera"];
+const sortedNames = [...namesToSort].sort();
+const localeSortedNames = [...namesToSort].sort((a, b) => a.localeCompare(b));
+const reverseSortedNames = [...namesToSort].sort((a, b) => b.localeCompare(a));
+
+console.log(sortedNames); // [ "Asha", "Meera", "Ravi" ]
+console.log(localeSortedNames); // [ "Asha", "Meera", "Ravi" ]
+console.log(reverseSortedNames); // [ "Ravi", "Meera", "Asha" ]
+console.log(namesToSort); // [ "Ravi", "Asha", "Meera" ] - original array is unchanged.
 
 /* 15. Sorting objects */
 const students = [
@@ -520,6 +552,17 @@ console.log(Array.isArray("hello")); // false
 const lettersFromString = Array.from("hello");
 console.log(lettersFromString); // [ "h", "e", "l", "l", "o" ]
 
+const emptyArrayFromLength = Array.from({ length: 5 });
+const numbersFromLength = Array.from({ length: 5 }, (_, index) => index + 1);
+const evenNumbersFromLength = Array.from(
+  { length: 5 },
+  (_, index) => (index + 1) * 2,
+);
+
+console.log(emptyArrayFromLength); // [ undefined, undefined, undefined, undefined, undefined ]
+console.log(numbersFromLength); // [ 1, 2, 3, 4, 5 ]
+console.log(evenNumbersFromLength); // [ 2, 4, 6, 8, 10 ]
+
 /* 31. at */
 const animals = ["cat", "dog", "lion"];
 
@@ -529,6 +572,29 @@ console.log(animals.at(-1)); // lion - at can read from the end.
 /* 32. fill */
 const emptySlots = new Array(4).fill(0);
 console.log(emptySlots); // [ 0, 0, 0, 0 ]
+
+const sharedObjectArray = new Array(3).fill({});
+sharedObjectArray[0].name = "test";
+
+console.log(sharedObjectArray);
+// [
+//   { name: "test" },
+//   { name: "test" },
+//   { name: "test" }
+// ]
+
+console.log(sharedObjectArray[0] === sharedObjectArray[1]); // true
+console.log(sharedObjectArray[1] === sharedObjectArray[2]); // true
+
+const separateObjectArray = Array.from({ length: 3 }, () => ({}));
+separateObjectArray[0].name = "test";
+
+console.log(separateObjectArray);
+// [
+//   { name: "test" },
+//   {},
+//   {}
+// ]
 
 /* 33. Mutation vs non-mutation */
 const original = [3, 1, 2];
@@ -552,6 +618,19 @@ for (let i = manualReverseArray.length - 1; i >= 0; i--) {
 }
 
 console.log(manualReversedArray); // [ 5, 4, 3, 2, 1 ]
+
+const recursiveReverseInput = ["b", "a", "d", "c"];
+
+function reverseArray(arr, index = arr.length - 1, result = []) {
+  if (index < 0) {
+    return result;
+  }
+
+  result.push(arr[index]);
+  return reverseArray(arr, index - 1, result);
+}
+
+console.log(reverseArray(recursiveReverseInput)); // [ "c", "d", "a", "b" ]
 
 /* 35. Common interview problem: find missing numbers */
 const missingNumberArray = [1, 2, 4, 5, 7];
@@ -602,3 +681,51 @@ for (let index = 0; index < nums.length; index++) {
 }
 
 console.log(twoSumResult); // [ 0, 1 ] because nums[0] + nums[1] is 9.
+
+/* 38. Common interview problem: Fibonacci sequence values in an array */
+function fibonacciSequence(n) {
+  const result = [];
+  let first = 0;
+  let second = 1;
+
+  for (let i = 1; i <= n; i++) {
+    result.push(first);
+
+    const next = first + second;
+    first = second;
+    second = next;
+  }
+
+  return result;
+}
+
+console.log(fibonacciSequence(10));
+// Output: [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+// Explanation: Add first to the array, calculate next as first + second, then move first and second forward.
+
+/* 39. Common interview problem: remove numbers and sort strings without sort() */
+function getSortedStrings(arr) {
+  const strings = [];
+
+  for (let i = 0; i < arr.length; i++) {
+    if (typeof arr[i] === "string") {
+      strings.push(arr[i]);
+    }
+  }
+
+  for (let i = 0; i < strings.length; i++) {
+    for (let j = i + 1; j < strings.length; j++) {
+      if (strings[i] > strings[j]) {
+        const temp = strings[i];
+        strings[i] = strings[j];
+        strings[j] = temp;
+      }
+    }
+  }
+
+  return strings;
+}
+
+console.log(getSortedStrings([10, "b", 5, "a", "d", 2, "c"]));
+// Output: ["a", "b", "c", "d"]
+// Explanation: First keep only string values, then compare each string and swap them into alphabetical order.

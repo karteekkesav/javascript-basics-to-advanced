@@ -154,6 +154,41 @@ function findDup(str) {
 console.log(findDup("karteek kesav")); // eka
 ```
 
+This function finds duplicate characters in a string.
+
+Each duplicate character is added only once.
+
+Here:
+
+- `result` stores characters that we have already seen.
+- `dupes` stores characters that are repeated.
+
+Step by step for `"karteek kesav"`:
+
+```txt
+k -> not in result, add to result
+a -> not in result, add to result
+r -> not in result, add to result
+t -> not in result, add to result
+e -> not in result, add to result
+e -> already in result, add to dupes
+k -> already in result, add to dupes
+space -> not in result, add to result
+k -> already in result and already in dupes, skip
+e -> already in result and already in dupes, skip
+s -> not in result, add to result
+a -> already in result, add to dupes
+v -> not in result, add to result
+```
+
+Final duplicate characters:
+
+```js
+"eka"
+```
+
+Important point: `a` also repeats in `"karteek kesav"`, so the output is `"eka"`, not `"ek"`.
+
 ## Remove Duplicate Characters
 
 ```js
@@ -276,6 +311,48 @@ console.log(mostFrequentChar("javascript")); // a
 
 This function first counts every character, then finds the character with the highest count.
 
+It uses the earlier `charCount()` function.
+
+```js
+const count = charCount(str);
+```
+
+For:
+
+```js
+charCount("javascript");
+```
+
+the count object becomes:
+
+```js
+{
+  j: 1,
+  a: 2,
+  v: 1,
+  s: 1,
+  c: 1,
+  r: 1,
+  i: 1,
+  p: 1,
+  t: 1
+}
+```
+
+These two variables track the current answer:
+
+```js
+let maxChar = "";
+let maxCount = 0;
+```
+
+Meaning:
+
+```txt
+maxChar  -> stores the character with the highest count
+maxCount -> stores how many times that character appeared
+```
+
 For `"javascript"`:
 
 ```txt
@@ -291,6 +368,263 @@ t -> 1
 ```
 
 `a` appears most often, so the function returns `"a"`.
+
+Step by step:
+
+```txt
+char = "j"
+count["j"] = 1
+1 > 0, so maxChar = "j", maxCount = 1
+
+char = "a"
+count["a"] = 2
+2 > 1, so maxChar = "a", maxCount = 2
+
+char = "v"
+count["v"] = 1
+1 > 2 is false, so skip
+
+char = "s"
+count["s"] = 1
+1 > 2 is false, so skip
+
+remaining characters also have count 1, so skip them
+```
+
+Finally:
+
+```js
+return maxChar;
+```
+
+So the output is:
+
+```js
+"a"
+```
+
+Simple interview explanation:
+
+```txt
+First count how many times each character appears.
+Then loop through that count object.
+If any character count is greater than maxCount, update maxChar and maxCount.
+Finally return the character with the highest count.
+```
+
+If two characters have the same highest count, this function returns the character that became highest first.
+
+Example:
+
+```js
+console.log(mostFrequentChar("aabbc")); // a
+```
+
+Here, both `a` and `b` appear 2 times. But `a` is checked first, so the function returns `"a"`.
+
+Why?
+
+```js
+if (count[char] > maxCount)
+```
+
+The condition uses `>`, not `>=`. So when `b` also has count `2`, it is not greater than `maxCount`; it is equal. That is why `maxChar` stays `"a"`.
+
+### Most Frequent Characters
+
+If you want all characters that share the highest count, return an array.
+
+```js
+function mostFrequentChars(str) {
+  const count = charCount(str);
+  let maxCount = 0;
+  const result = [];
+
+  for (const char in count) {
+    if (count[char] > maxCount) {
+      maxCount = count[char];
+    }
+  }
+
+  for (const char in count) {
+    if (count[char] === maxCount) {
+      result.push(char);
+    }
+  }
+
+  return result;
+}
+
+console.log(mostFrequentChars("aabbc")); // ["a", "b"]
+console.log(mostFrequentChars("javascript")); // ["a"]
+```
+
+How it works:
+
+1. First loop finds the highest count.
+2. Second loop collects all characters whose count matches the highest count.
+
+For `"aabbc"`:
+
+```js
+{
+  a: 2,
+  b: 2,
+  c: 1
+}
+```
+
+Highest count is:
+
+```js
+2
+```
+
+Characters with count `2` are:
+
+```js
+["a", "b"]
+```
+
+Interview point: use `mostFrequentChar` when the interviewer asks for one character. Use `mostFrequentChars` when they ask for all characters in case of a tie.
+
+### `for...in` vs `for...of`
+
+`for...in` loops over keys or property names.
+
+It is useful for objects.
+
+```js
+const count = {
+  a: 2,
+  b: 3,
+  c: 1,
+};
+
+for (const key in count) {
+  console.log(key);
+}
+```
+
+Output:
+
+```js
+a
+b
+c
+```
+
+To get the value, use bracket notation:
+
+```js
+for (const key in count) {
+  console.log(key, count[key]);
+}
+```
+
+Output:
+
+```js
+a 2
+b 3
+c 1
+```
+
+That is why `mostFrequentChar()` uses `for...in`:
+
+```js
+for (const char in count) {
+  if (count[char] > maxCount) {
+    maxChar = char;
+    maxCount = count[char];
+  }
+}
+```
+
+Here, `count` is an object. So `char` becomes each key, like `"j"`, `"a"`, `"v"`, and `count[char]` gives the count value.
+
+`for...of` loops over values.
+
+It is useful for strings and arrays.
+
+```js
+const name = "js";
+
+for (const char of name) {
+  console.log(char);
+}
+```
+
+Output:
+
+```js
+j
+s
+```
+
+Array example:
+
+```js
+const nums = [10, 20, 30];
+
+for (const num of nums) {
+  console.log(num);
+}
+```
+
+Output:
+
+```js
+10
+20
+30
+```
+
+Simple difference:
+
+```txt
+for...in -> keys, indexes, or property names
+for...of -> values
+```
+
+Array example:
+
+```js
+const arr = ["a", "b", "c"];
+
+for (const index in arr) {
+  console.log(index);
+}
+```
+
+Output:
+
+```js
+0
+1
+2
+```
+
+```js
+for (const value of arr) {
+  console.log(value);
+}
+```
+
+Output:
+
+```js
+a
+b
+c
+```
+
+Interview answer:
+
+```txt
+Use for...in for objects when you need keys.
+Use for...of for arrays and strings when you need values.
+```
 
 ## Find Vowels in a String
 
@@ -394,6 +728,115 @@ count["z"]; // undefined
 ```
 
 So the function returns `false`.
+
+Now this line is very important:
+
+```js
+count[char]--;
+```
+
+It reduces the available count for that character by `1`.
+
+Simple meaning:
+
+```txt
+I matched this character once in the second string,
+so I should use up one occurrence from the first string's count.
+```
+
+Example:
+
+```js
+isAnagram("listen", "silent");
+```
+
+First, `charCount("listen")` creates:
+
+```js
+{
+  l: 1,
+  i: 1,
+  s: 1,
+  t: 1,
+  e: 1,
+  n: 1
+}
+```
+
+When the loop checks the first character of `"silent"`:
+
+```js
+char = "s";
+```
+
+This condition checks whether `"s"` is available:
+
+```js
+if (!count["s"])
+```
+
+`count["s"]` is `1`, so `"s"` is available.
+
+Then this line runs:
+
+```js
+count["s"]--;
+```
+
+Now the count changes from:
+
+```js
+s: 1
+```
+
+to:
+
+```js
+s: 0
+```
+
+That means the one available `"s"` has been used.
+
+Why do we need this if the loop already iterates?
+
+The loop only moves through the second string. It does not automatically track how many times each character is allowed to appear.
+
+`count[char]--` tracks the remaining allowed count.
+
+This catches repeated-extra-character cases.
+
+Example:
+
+```js
+isAnagram("listen", "silenn");
+```
+
+`"listen"` has only one `"n"`, but `"silenn"` has two `"n"` characters.
+
+Step by step:
+
+```txt
+s -> available, count becomes 0
+i -> available, count becomes 0
+l -> available, count becomes 0
+e -> available, count becomes 0
+n -> available, count becomes 0
+n -> count["n"] is now 0, so return false
+```
+
+Without this line:
+
+```js
+count[char]--;
+```
+
+the function would only check whether `"n"` exists at least once. Then it could incorrectly treat extra repeated characters as valid.
+
+Interview point:
+
+```txt
+The decrement is needed because an anagram must have the same characters with the same frequency.
+```
 
 ## Group Anagrams
 
@@ -758,18 +1201,323 @@ console.log(isValidParentheses("({[]})")); // true
 console.log(isValidParentheses("({[})")); // false
 ```
 
-This function checks whether opening and closing brackets are balanced.
+This function checks whether opening and closing brackets are balanced and correctly ordered.
 
-It uses a stack:
+It uses a stack.
+
+A stack follows:
 
 ```txt
-Opening bracket -> push into stack
-Closing bracket -> compare with latest opening bracket
+Last In, First Out
 ```
 
-For `"({[]})"`, every closing bracket matches the latest opening bracket, so it returns `true`.
+Example:
 
-For `"({[})"`, `}` does not match `[`, so it returns `false`.
+```js
+stack.push("(");
+stack.push("{");
+stack.push("[");
+```
+
+Stack becomes:
+
+```js
+["(", "{", "["]
+```
+
+Now:
+
+```js
+stack.pop();
+```
+
+removes the last item:
+
+```js
+"["
+```
+
+So the stack becomes:
+
+```js
+["(", "{"]
+```
+
+Why stack is useful here:
+
+```txt
+The last opened bracket must be closed first.
+```
+
+Example:
+
+```txt
+({[]})
+```
+
+Opening order:
+
+```txt
+( then { then [
+```
+
+Closing order must be:
+
+```txt
+] then } then )
+```
+
+That is exactly stack behavior.
+
+The `pairs` object:
+
+```js
+const pairs = {
+  ")": "(",
+  "}": "{",
+  "]": "["
+};
+```
+
+Means:
+
+```txt
+If current char is ")", expected opening bracket is "("
+If current char is "}", expected opening bracket is "{"
+If current char is "]", expected opening bracket is "["
+```
+
+### Valid Example
+
+```js
+isValidParentheses("({[]})");
+```
+
+Input:
+
+```txt
+( { [ ] } )
+```
+
+Start:
+
+```js
+stack = [];
+```
+
+Step by step:
+
+```txt
+char = "(" -> opening bracket, push -> ["("]
+char = "{" -> opening bracket, push -> ["(", "{"]
+char = "[" -> opening bracket, push -> ["(", "{", "["]
+```
+
+Now:
+
+```txt
+char = "]"
+```
+
+Expected opening bracket:
+
+```js
+pairs["]"]; // "["
+```
+
+Pop from stack:
+
+```js
+stack.pop(); // "["
+```
+
+Compare:
+
+```js
+"[" === "["
+```
+
+Correct, so continue.
+
+Stack now:
+
+```js
+["(", "{"]
+```
+
+Next:
+
+```txt
+char = "}"
+```
+
+Expected opening bracket:
+
+```js
+pairs["}"]; // "{"
+```
+
+Pop:
+
+```js
+stack.pop(); // "{"
+```
+
+Compare:
+
+```js
+"{" === "{"
+```
+
+Correct.
+
+Stack now:
+
+```js
+["("]
+```
+
+Next:
+
+```txt
+char = ")"
+```
+
+Expected opening bracket:
+
+```js
+pairs[")"]; // "("
+```
+
+Pop:
+
+```js
+stack.pop(); // "("
+```
+
+Compare:
+
+```js
+"(" === "("
+```
+
+Correct.
+
+Stack now:
+
+```js
+[]
+```
+
+Loop finished.
+
+Final check:
+
+```js
+return stack.length === 0;
+```
+
+Since the stack is empty, the function returns:
+
+```js
+true
+```
+
+### Invalid Example
+
+```js
+isValidParentheses("({[})");
+```
+
+Input:
+
+```txt
+( { [ } )
+```
+
+Start:
+
+```js
+stack = [];
+```
+
+Step by step:
+
+```txt
+char = "(" -> push -> ["("]
+char = "{" -> push -> ["(", "{"]
+char = "[" -> push -> ["(", "{", "["]
+```
+
+Now:
+
+```txt
+char = "}"
+```
+
+Expected opening bracket:
+
+```js
+pairs["}"]; // "{"
+```
+
+Pop from stack:
+
+```js
+stack.pop(); // "["
+```
+
+Compare:
+
+```js
+"[" !== "{"
+```
+
+Wrong closing order, so the function returns:
+
+```js
+false
+```
+
+Important final line:
+
+```js
+return stack.length === 0;
+```
+
+This catches cases where opening brackets are not closed.
+
+Example:
+
+```js
+isValidParentheses("(((");
+```
+
+Stack after loop:
+
+```js
+["(", "(", "("]
+```
+
+The stack is not empty, so the function returns:
+
+```js
+false
+```
+
+Interview explanation:
+
+```txt
+Use a stack.
+Push opening brackets.
+For every closing bracket, pop the latest opening bracket and compare it with the expected pair.
+If it does not match, return false.
+At the end, return true only if the stack is empty.
+```
+
+Time complexity: `O(n)`
+
+Space complexity: `O(n)`
 
 ## Common Output Questions
 

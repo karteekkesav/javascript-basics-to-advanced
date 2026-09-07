@@ -351,6 +351,91 @@ Output:
 - So `[] + []` becomes `"" + ""`.
 - The final result is an empty string.
 
+Detailed explanation:
+
+The `+` operator in JavaScript can do two things:
+
+```txt
+number + number -> addition
+string + something -> string concatenation
+```
+
+Here, both values are arrays:
+
+```js
+[] + []
+```
+
+So JavaScript first tries to convert both arrays into primitive values.
+
+An empty array becomes an empty string:
+
+```js
+[].toString(); // ""
+```
+
+So this:
+
+```js
+[] + []
+```
+
+becomes:
+
+```js
+"" + ""
+```
+
+Then JavaScript joins both strings:
+
+```js
+"" + ""; // ""
+```
+
+Step by step:
+
+```txt
+[] + []
+-> [].toString() + [].toString()
+-> "" + ""
+-> ""
+```
+
+More examples:
+
+```js
+console.log([1, 2] + [3, 4]); // "1,23,4"
+```
+
+Why?
+
+```txt
+[1, 2].toString() -> "1,2"
+[3, 4].toString() -> "3,4"
+"1,2" + "3,4" -> "1,23,4"
+```
+
+Another example:
+
+```js
+console.log([10] + [20]); // "1020"
+```
+
+Why?
+
+```txt
+[10].toString() -> "10"
+[20].toString() -> "20"
+"10" + "20" -> "1020"
+```
+
+Interview point:
+
+```txt
+When arrays are used with +, JavaScript converts them to strings.
+An empty array becomes an empty string.
+```
+
 ## 20. `console.log([] + {});`
 
 ```js
@@ -367,6 +452,79 @@ Output:
 - `{}` becomes string `"[object Object]"`.
 - Then JavaScript joins both strings.
 - So the result is `"[object Object]"`.
+
+Important difference:
+
+```txt
+"[object Object]" -> actual string value
+[object Object]   -> how that string appears in console output
+```
+
+The quotes matter.
+
+This is a string:
+
+```js
+const value = "[object Object]";
+
+console.log(value); // [object Object]
+console.log(typeof value); // string
+```
+
+Even though the console shows:
+
+```txt
+[object Object]
+```
+
+the actual value is:
+
+```js
+"[object Object]"
+```
+
+Without quotes, this is not a valid normal JavaScript value:
+
+```js
+const value = [object Object]; // SyntaxError
+```
+
+JavaScript does not understand `[object Object]` as a string unless it is written inside quotes.
+
+Why does console show it without quotes?
+
+`console.log()` prints string contents without showing the quote marks.
+
+```js
+console.log("[object Object]"); // [object Object]
+console.log(typeof "[object Object]"); // string
+```
+
+Object conversion example:
+
+```js
+const user = {
+  name: "Asha",
+};
+
+const result = String(user);
+
+console.log(result); // [object Object]
+console.log(typeof result); // string
+```
+
+Here, `String(user)` converts the object into the string:
+
+```js
+"[object Object]"
+```
+
+Simple interview point:
+
+```txt
+When we write "[object Object]", we mean the actual string value.
+When console prints it, it appears as [object Object] without quotes.
+```
 
 ## 21. `console.log(({}) + []);`
 
@@ -589,6 +747,129 @@ true
 - Then JavaScript compares `0 == 0`.
 - So the output is `true`.
 
+Important clarification:
+
+`"0"` does not mean false by itself.
+
+```txt
+"0" is a string.
+0 is a number.
+false is a boolean.
+```
+
+`"0"` changes depending on the operation.
+
+### Case 1: Boolean Context
+
+In boolean checks, `"0"` is truthy because it is a non-empty string.
+
+```js
+console.log(Boolean("0")); // true
+
+if ("0") {
+  console.log("runs");
+}
+```
+
+Output:
+
+```js
+true
+runs
+```
+
+Reason:
+
+```txt
+"0" is a non-empty string, so it is truthy.
+```
+
+### Case 2: Loose Equality with `false`
+
+In `==`, JavaScript does type conversion.
+
+```js
+console.log("0" == false); // true
+```
+
+Step by step:
+
+```txt
+false becomes 0
+"0" becomes 0
+0 == 0 -> true
+```
+
+So here `"0"` becomes number `0`.
+
+### Case 3: Strict Equality
+
+In `===`, JavaScript does not convert types.
+
+```js
+console.log("0" === false); // false
+console.log("0" === 0); // false
+```
+
+Reason:
+
+```txt
+"0" is a string
+false is a boolean
+0 is a number
+different types -> false
+```
+
+### Case 4: Numeric Operations
+
+With numeric operators like `-`, `*`, `/`, or comparison with a number, `"0"` becomes number `0`.
+
+```js
+console.log("0" - 0); // 0
+console.log("0" * 5); // 0
+console.log("0" / 2); // 0
+console.log("0" > -1); // true
+```
+
+Reason:
+
+```txt
+numeric operation -> string "0" converts to number 0
+```
+
+### Case 5: Plus Operator
+
+`+` is special. If one side is a string, it usually does string concatenation.
+
+```js
+console.log("0" + 1); // "01"
+```
+
+Here, `"0"` stays as a string.
+
+But unary plus converts it to a number:
+
+```js
+console.log(+"0"); // 0
+console.log(typeof +"0"); // number
+```
+
+Simple rule:
+
+```txt
+Boolean check:       "0" is true
+Loose equality ==:   "0" may become 0
+Strict equality ===: no conversion
+Numeric operation:   "0" becomes 0
+String + operation:  "0" stays string
+```
+
+Best interview answer:
+
+```txt
+"0" is truthy because it is a non-empty string. But in numeric conversion or loose equality, it can become number 0. That is why "0" ? true : false gives true, but "0" == false also gives true.
+```
+
 ## 34. `console.log("0" ? true : false);`
 
 ```js
@@ -787,6 +1068,111 @@ true
 - `"A"` has character code `65`.
 - `97 > 65` is true.
 - So `"a" > "A"` returns `true`.
+
+Important string comparison rule:
+
+JavaScript does not convert the whole string into one ASCII number.
+
+It compares strings character by character from left to right.
+
+In interviews, people may say ASCII value, but in JavaScript it is more accurate to say Unicode or UTF-16 character code.
+
+For normal English letters, the values match common ASCII values:
+
+```js
+console.log("A".charCodeAt(0)); // 65
+console.log("a".charCodeAt(0)); // 97
+```
+
+So this:
+
+```js
+console.log("a" > "A");
+```
+
+becomes:
+
+```txt
+"a" code is 97
+"A" code is 65
+97 > 65 -> true
+```
+
+For multiple characters, JavaScript checks one character at a time.
+
+Example:
+
+```js
+console.log("apple" > "banana"); // false
+```
+
+Step by step:
+
+```txt
+"a" vs "b"
+97 vs 98
+97 > 98 -> false
+```
+
+It stops there. It does not check the remaining characters because the first character already decides the result.
+
+Another example:
+
+```js
+console.log("cat" > "car"); // true
+```
+
+Step by step:
+
+```txt
+"c" vs "c" -> same
+"a" vs "a" -> same
+"t" vs "r" -> compare
+
+"t" code is 116
+"r" code is 114
+
+116 > 114 -> true
+```
+
+So:
+
+```js
+"cat" > "car"; // true
+```
+
+If all compared characters are same but one string ends first, the shorter string is smaller.
+
+Example:
+
+```js
+console.log("TO" > "TOO"); // false
+```
+
+Step by step:
+
+```txt
+"T" vs "T" -> same
+"O" vs "O" -> same
+first string ended
+shorter string is smaller
+```
+
+Quick rule:
+
+```txt
+String comparison:
+1. Compare first character code.
+2. If same, compare next character code.
+3. Continue left to right.
+4. If all same but one string is shorter, shorter string is smaller.
+```
+
+Interview answer:
+
+```txt
+JavaScript compares strings lexicographically from left to right using Unicode/UTF-16 character codes. For English letters, uppercase letters have smaller codes than lowercase letters, so "a" > "A" is true.
+```
 
 ## 44. `console.log("A" > "a");`
 

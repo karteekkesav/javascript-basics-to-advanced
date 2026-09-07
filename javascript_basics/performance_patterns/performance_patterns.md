@@ -17,16 +17,38 @@ function debounce(fn, delay) {
   let timer;
 
   return function (...args) {
+    const context = this;
     clearTimeout(timer);
 
     timer = setTimeout(() => {
-      fn(...args);
+      fn.apply(context, args);
     }, delay);
   };
 }
+
+const debouncedSearch = debounce((query) => {
+  console.log("Searching for:", query);
+}, 300);
+
+debouncedSearch("j");
+debouncedSearch("ja");
+debouncedSearch("jav");
+debouncedSearch("java");
+
+// Output after 300ms:
+// Searching for: java
 ```
 
-Use debounce for search input, autocomplete, resize, and expensive validation.
+Explanation: every new call clears the previous timer. The function runs only when calls stop for `300ms`.
+
+Use debounce when you want the final action after the user pauses.
+
+Real-world use cases:
+
+- Search input or autocomplete API calls.
+- Form validation after the user stops typing.
+- Saving draft text after typing pauses.
+- Window resize calculations after resizing stops.
 
 ## Throttle
 
@@ -37,17 +59,55 @@ function throttle(fn, delay) {
   let lastRun = 0;
 
   return function (...args) {
+    const context = this;
     const now = Date.now();
 
     if (now - lastRun >= delay) {
       lastRun = now;
-      fn(...args);
+      fn.apply(context, args);
     }
   };
 }
+
+const throttledScroll = throttle((position) => {
+  console.log("Scroll position:", position);
+}, 1000);
+
+throttledScroll(10);
+throttledScroll(20);
+throttledScroll(30);
+
+// Output immediately:
+// Scroll position: 10
 ```
 
-Use throttle for scroll, mousemove, drag, and resize tracking.
+Explanation: the first call runs immediately. Other calls are ignored until `1000ms` passes.
+
+Use throttle when you want regular updates, but not too many updates.
+
+Real-world use cases:
+
+- Scroll position tracking.
+- Infinite scroll checks.
+- Mouse move tracking.
+- Drag and resize events.
+- Button click protection to avoid repeated submissions.
+
+## Debounce vs Throttle
+
+| Feature | Debounce | Throttle |
+| --- | --- | --- |
+| Meaning | Waits until activity stops | Runs at fixed time intervals |
+| Best for | Final action | Regular controlled action |
+| Example | Search after typing stops | Scroll tracking every 1 second |
+| API calls | Reduces calls until user pauses | Limits calls during continuous activity |
+
+Easy memory line:
+
+```txt
+Debounce = wait until user stops.
+Throttle = run at a controlled speed.
+```
 
 ## Memoization
 
@@ -125,4 +185,3 @@ Senior developers measure first, then optimize the hot path. They also clean up 
 - Clean up timers, listeners, and subscriptions.
 - Avoid unnecessary deep clones.
 - Use pagination or virtualization for large lists.
-

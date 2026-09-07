@@ -8,6 +8,354 @@ Asynchronous JavaScript lets long-running work happen without blocking the main 
 
 Frontend apps depend heavily on API calls, loading states, retries, cancellation, and rendering after data arrives. Senior developers must understand the event loop and error handling.
 
+## How JavaScript Executes Code
+
+JavaScript runs code in two big phases:
+
+```txt
+1. Creation phase
+2. Execution phase
+```
+
+It also uses a call stack to track which function is currently running.
+
+### Global Execution Context
+
+When a JavaScript file runs, JavaScript first creates a global execution context.
+
+Think of it like this:
+
+```txt
+Global Execution Context
+├── Memory / Creation Phase
+└── Code / Execution Phase
+```
+
+Example:
+
+```js
+var name = "Karteek";
+
+function greet() {
+  console.log("Hello");
+}
+
+greet();
+```
+
+### Creation Phase
+
+Before running code line by line, JavaScript scans the code.
+
+It stores variables and functions in memory.
+
+For `var`:
+
+```js
+var name = "Karteek";
+```
+
+JavaScript stores:
+
+```txt
+name = undefined
+```
+
+For function declarations:
+
+```js
+function greet() {}
+```
+
+JavaScript stores the full function.
+
+Visual:
+
+```txt
+Creation Phase
+
+Memory
+├── name: undefined
+└── greet: function greet() {...}
+```
+
+This is why function declarations can be called before they are written.
+
+### Execution Phase
+
+Now JavaScript runs code line by line.
+
+This line:
+
+```js
+var name = "Karteek";
+```
+
+updates memory:
+
+```txt
+name: "Karteek"
+```
+
+Then:
+
+```js
+greet();
+```
+
+calls the function.
+
+### Call Stack
+
+The call stack tracks function calls.
+
+At the start:
+
+```txt
+Call Stack
+┌────────────────────────┐
+│ Global Execution       │
+└────────────────────────┘
+```
+
+When `greet()` is called:
+
+```txt
+Call Stack
+┌────────────────────────┐
+│ greet()                │
+├────────────────────────┤
+│ Global Execution       │
+└────────────────────────┘
+```
+
+When `greet()` finishes, it is removed:
+
+```txt
+Call Stack
+┌────────────────────────┐
+│ Global Execution       │
+└────────────────────────┘
+```
+
+When the full file finishes:
+
+```txt
+Call Stack
+(empty)
+```
+
+### Function Call Example
+
+```js
+function add(a, b) {
+  return a + b;
+}
+
+function calculate() {
+  const result = add(2, 3);
+  console.log(result);
+}
+
+calculate();
+```
+
+Step by step:
+
+```txt
+1. Start global code
+
+Call Stack
+┌────────────────────┐
+│ Global             │
+└────────────────────┘
+```
+
+```txt
+2. calculate() is called
+
+Call Stack
+┌────────────────────┐
+│ calculate()        │
+├────────────────────┤
+│ Global             │
+└────────────────────┘
+```
+
+```txt
+3. add(2, 3) is called inside calculate()
+
+Call Stack
+┌────────────────────┐
+│ add()              │
+├────────────────────┤
+│ calculate()        │
+├────────────────────┤
+│ Global             │
+└────────────────────┘
+```
+
+```txt
+4. add() returns 5 and is removed
+
+Call Stack
+┌────────────────────┐
+│ calculate()        │
+├────────────────────┤
+│ Global             │
+└────────────────────┘
+```
+
+```txt
+5. calculate() prints 5 and finishes
+
+Call Stack
+┌────────────────────┐
+│ Global             │
+└────────────────────┘
+```
+
+### Async Execution Example
+
+```js
+console.log("A");
+
+setTimeout(() => {
+  console.log("B");
+}, 0);
+
+console.log("C");
+```
+
+Output:
+
+```js
+A
+C
+B
+```
+
+Why?
+
+JavaScript first runs synchronous code.
+
+```txt
+Call Stack
+┌──────────────┐
+│ console A    │
+├──────────────┤
+│ Global       │
+└──────────────┘
+```
+
+Then `setTimeout` is sent to Web APIs:
+
+```txt
+Web APIs
+┌────────────────────┐
+│ setTimeout callback│
+└────────────────────┘
+```
+
+JavaScript continues running:
+
+```js
+console.log("C");
+```
+
+After global code finishes, the timer callback waits in the callback queue:
+
+```txt
+Callback Queue
+┌────────────────────┐
+│ console.log("B")   │
+└────────────────────┘
+```
+
+The event loop checks:
+
+```txt
+Is the call stack empty?
+Yes -> move callback to call stack
+```
+
+Then `"B"` prints.
+
+### JavaScript Runtime Visual
+
+```txt
+JavaScript Runtime
+
+┌───────────────┐
+│ Call Stack    │
+└───────────────┘
+        ▲
+        │ Event Loop
+        │
+┌───────────────┐
+│ Callback Queue│
+└───────────────┘
+
+┌───────────────┐
+│ Web APIs      │
+│ setTimeout    │
+│ DOM events    │
+│ fetch         │
+└───────────────┘
+```
+
+### Promise and Microtask Example
+
+```js
+console.log("A");
+
+setTimeout(() => console.log("B"), 0);
+
+Promise.resolve().then(() => console.log("C"));
+
+console.log("D");
+```
+
+Output:
+
+```js
+A
+D
+C
+B
+```
+
+Why?
+
+```txt
+1. Synchronous code runs first: A, D
+2. Promise callback goes to the microtask queue
+3. setTimeout callback goes to the callback queue
+4. Microtask queue runs before callback queue
+```
+
+Visual:
+
+```txt
+Microtask Queue
+┌────────────────────┐
+│ console.log("C")   │
+└────────────────────┘
+
+Callback Queue
+┌────────────────────┐
+│ console.log("B")   │
+└────────────────────┘
+```
+
+So `C` runs before `B`.
+
+Interview answer:
+
+```txt
+JavaScript creates a global execution context, runs a creation phase to allocate memory for variables and functions, then runs an execution phase line by line. Function calls are pushed onto the call stack and popped when finished. Async tasks go to Web APIs, then callbacks wait in queues. The event loop moves callbacks to the call stack when it is empty. Promise microtasks run before setTimeout callbacks.
+```
+
 ## Event Loop Basics
 
 JavaScript executes synchronous code first on the call stack. Async work is handled by the runtime, and callbacks are scheduled back into JavaScript through queues.
@@ -277,6 +625,77 @@ const [user, orders] = await Promise.all([fetchUser(), fetchOrders()]);
 
 If one Promise rejects, the whole `Promise.all` rejects.
 
+If both Promises are successful, `Promise.all` also succeeds.
+
+Example:
+
+```js
+function fetchUser() {
+  return Promise.resolve({ id: 1, name: "Asha" });
+}
+
+function fetchOrders() {
+  return Promise.resolve(["Order 1", "Order 2"]);
+}
+
+async function getData() {
+  const [user, orders] = await Promise.all([fetchUser(), fetchOrders()]);
+
+  console.log(user); // { id: 1, name: "Asha" }
+  console.log(orders); // ["Order 1", "Order 2"]
+}
+
+getData();
+```
+
+Important point:
+
+```txt
+Promise.all keeps the result order same as the promise order.
+```
+
+So even if `fetchOrders()` finishes first, the result order is still:
+
+```js
+[fetchUserResult, fetchOrdersResult]
+```
+
+If one Promise fails and another one succeeds, `Promise.all` does not give both results.
+
+Example:
+
+```js
+async function getData() {
+  try {
+    const result = await Promise.all([
+      Promise.resolve("User success"),
+      Promise.reject("Orders failed"),
+    ]);
+
+    console.log(result);
+  } catch (error) {
+    console.log(error); // Orders failed
+  }
+}
+
+getData();
+```
+
+You do not get:
+
+```js
+["User success", "Orders failed"]
+```
+
+Because `Promise.all` follows this rule:
+
+```txt
+If all promises succeed -> returns array of success values.
+If any one promise fails -> rejects immediately with that error.
+```
+
+If you want both success and failure results, use `Promise.allSettled`.
+
 Use `Promise.allSettled` when partial failure is acceptable:
 
 ```js
@@ -292,6 +711,76 @@ Example result:
 ];
 ```
 
+`Promise.allSettled` is helpful when you want every result, even if some Promises fail.
+
+Simple rule:
+
+```txt
+Use Promise.allSettled when partial success is acceptable.
+```
+
+Realtime scenarios:
+
+1. Dashboard with multiple widgets
+
+Example: user profile, orders, notifications, and recommendations.
+
+If notifications fail, you can still show profile and orders.
+
+```js
+const results = await Promise.allSettled([
+  fetchUser(),
+  fetchOrders(),
+  fetchNotifications(),
+]);
+```
+
+2. Uploading multiple files
+
+If 5 files are uploaded and 1 fails, you still want to know which 4 succeeded and which 1 failed.
+
+```js
+const results = await Promise.allSettled(files.map(uploadFile));
+```
+
+3. Calling multiple third-party APIs
+
+Example: payment status, shipping status, and coupon service.
+
+If the coupon service fails, the full page should not crash.
+
+4. Sending bulk emails or messages
+
+Some emails may send successfully, and some may fail.
+
+```js
+const results = await Promise.allSettled(users.map(sendEmail));
+```
+
+5. Loading optional data
+
+Example:
+
+```txt
+Main product details are required.
+Reviews, suggestions, and recently viewed products are optional.
+```
+
+If optional data fails, still render the main page.
+
+Key difference:
+
+```txt
+Promise.all        -> one failure stops everything
+Promise.allSettled -> waits for everything and gives success/failure status for each
+```
+
+Interview answer:
+
+```txt
+Promise.allSettled is useful when we need results from all promises and failure of one request should not stop the others, such as dashboards, bulk uploads, optional API calls, or batch processing.
+```
+
 Use `Promise.race` when the first settled result matters, whether success or failure:
 
 ```js
@@ -300,6 +789,60 @@ const result = await Promise.race([apiCall(), timeout()]);
 
 This is useful for timeout logic.
 
+`Promise.race` gives only one result: whichever Promise settles first.
+
+Settled means:
+
+```txt
+fulfilled -> success
+rejected  -> failure
+```
+
+So:
+
+```txt
+First success comes -> Promise.race succeeds with that value.
+First failure comes -> Promise.race fails with that error.
+```
+
+Example:
+
+```js
+const successSlow = new Promise((resolve) => {
+  setTimeout(() => resolve("success"), 3000);
+});
+
+const failureFast = new Promise((_, reject) => {
+  setTimeout(() => reject("failed"), 1000);
+});
+
+async function checkRace() {
+  try {
+    const result = await Promise.race([successSlow, failureFast]);
+    console.log(result);
+  } catch (error) {
+    console.log(error); // failed
+  }
+}
+
+checkRace();
+```
+
+Here, failure comes first after 1 second, so `Promise.race` rejects with:
+
+```js
+"failed"
+```
+
+Even though `successSlow` succeeds later after 3 seconds, `Promise.race` already finished.
+
+Simple rule:
+
+```txt
+Promise.race returns the first settled Promise only.
+First success or first failure wins.
+```
+
 Use `Promise.any` when the first successful result matters:
 
 ```js
@@ -307,6 +850,161 @@ const result = await Promise.any([primaryApi(), backupApi()]);
 ```
 
 `Promise.any` ignores rejected Promises unless all Promises reject.
+
+Simple rule:
+
+```txt
+Promise.any = first success wins
+```
+
+Example:
+
+```js
+const result = await Promise.any([
+  Promise.reject("API 1 failed"),
+  Promise.resolve("API 2 success"),
+  Promise.resolve("API 3 success"),
+]);
+
+console.log(result); // API 2 success
+```
+
+Even though the first Promise failed, `Promise.any` ignores it and waits for the first success.
+
+If all Promises reject, then `Promise.any` rejects with an `AggregateError`.
+
+```js
+try {
+  const result = await Promise.any([
+    Promise.reject("API 1 failed"),
+    Promise.reject("API 2 failed"),
+  ]);
+
+  console.log(result);
+} catch (error) {
+  console.log(error.name); // AggregateError
+  console.log(error.errors); // ["API 1 failed", "API 2 failed"]
+}
+```
+
+Realtime scenarios:
+
+1. Primary API and backup API
+
+Use this when you have multiple API endpoints and only need the first successful response.
+
+```js
+const productData = await Promise.any([
+  fetch("/api/products-primary"),
+  fetch("/api/products-backup"),
+  fetch("/api/products-cache"),
+]);
+```
+
+If the primary API fails but backup succeeds, the app still works.
+
+2. CDN image or asset loading
+
+Try loading an image, script, or style from multiple CDNs. Use whichever succeeds first.
+
+```js
+const asset = await Promise.any([
+  loadFromCdnOne(),
+  loadFromCdnTwo(),
+  loadFromCdnThree(),
+]);
+```
+
+3. Location provider fallback
+
+Try browser GPS, IP-based location, and saved location. Use the first successful result.
+
+```js
+const location = await Promise.any([
+  getBrowserLocation(),
+  getIpLocation(),
+  getSavedLocation(),
+]);
+```
+
+4. Payment gateway fallback
+
+Try multiple payment status providers. Use the first successful status response.
+
+```js
+const paymentStatus = await Promise.any([
+  checkPrimaryPaymentProvider(),
+  checkBackupPaymentProvider(),
+]);
+```
+
+5. Search suggestions from multiple sources
+
+Use the first successful suggestions result from cache, local DB, or remote API.
+
+```js
+const suggestions = await Promise.any([
+  getCachedSuggestions(),
+  getLocalSuggestions(),
+  getRemoteSuggestions(),
+]);
+```
+
+Difference between `Promise.race` and `Promise.any`:
+
+```txt
+Promise.race:
+First settled wins.
+First success or first failure.
+
+Promise.any:
+First success wins.
+Failures are ignored unless all fail.
+```
+
+Example:
+
+```js
+const failureFast = new Promise((_, reject) => {
+  setTimeout(() => reject("failed fast"), 1000);
+});
+
+const successSlow = new Promise((resolve) => {
+  setTimeout(() => resolve("success slow"), 3000);
+});
+```
+
+With `Promise.race`:
+
+```js
+await Promise.race([failureFast, successSlow]);
+```
+
+Result:
+
+```txt
+failed fast
+```
+
+With `Promise.any`:
+
+```js
+await Promise.any([failureFast, successSlow]);
+```
+
+Result:
+
+```txt
+success slow
+```
+
+Because `Promise.any` ignores the first failure and waits for success.
+
+Interview answer:
+
+```txt
+Promise.any is useful when we have multiple fallback options and only need the first successful result, such as primary and backup APIs, CDN fallback, location fallback, payment provider fallback, or search suggestions. It ignores failures unless every Promise fails.
+```
 
 ## Sequential vs Parallel
 

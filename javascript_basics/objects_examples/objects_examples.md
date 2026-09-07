@@ -248,6 +248,126 @@ const product = {
 
 This creates `{ stock: 12 }`.
 
+Here:
+
+```js
+[field]
+```
+
+means:
+
+```txt
+Use the value inside the variable field as the property name.
+```
+
+Since:
+
+```js
+const field = "stock";
+```
+
+`field` contains:
+
+```js
+"stock"
+```
+
+this object:
+
+```js
+const product = {
+  [field]: 12,
+};
+```
+
+becomes:
+
+```js
+const product = {
+  stock: 12,
+};
+```
+
+So:
+
+```js
+console.log(product.stock); // 12
+```
+
+Without square brackets, it behaves differently.
+
+```js
+const field = "stock";
+
+const product = {
+  field: 12,
+};
+```
+
+This creates:
+
+```js
+{
+  field: 12
+}
+```
+
+It does not create:
+
+```js
+{
+  stock: 12
+}
+```
+
+because without brackets, JavaScript uses the literal property name `"field"`.
+
+Difference:
+
+```js
+const product1 = {
+  field: 12,
+};
+
+const product2 = {
+  [field]: 12,
+};
+
+console.log(product1); // { field: 12 }
+console.log(product2); // { stock: 12 }
+```
+
+Real-time use case:
+
+```js
+const selectedFilter = "category";
+
+const filters = {
+  [selectedFilter]: "electronics",
+};
+
+console.log(filters); // { category: "electronics" }
+```
+
+Another example:
+
+```js
+function createProductField(key, value) {
+  return {
+    [key]: value,
+  };
+}
+
+console.log(createProductField("price", 500)); // { price: 500 }
+console.log(createProductField("stock", 12)); // { stock: 12 }
+```
+
+Interview answer:
+
+```txt
+Computed property names allow us to use a variable or expression as an object key. We use square brackets inside the object literal to evaluate the variable and use its value as the property name.
+```
+
 ## 7. Object Destructuring
 
 Destructuring extracts properties into variables.
@@ -673,39 +793,182 @@ console.log(obj1 === obj3); // true
 
 ## 11. Shallow Copy
 
+A shallow copy copies only the first level of an object or array.
+
+Nested objects are still shared by reference.
+
 The spread operator creates a shallow copy.
 
 ```js
 const originalUser = {
-  name: "Diya",
+  name: "Asha",
   address: {
-    city: "Pune",
+    city: "Hyderabad",
   },
 };
 
 const copiedUser = { ...originalUser };
+
+copiedUser.name = "Ravi";
+copiedUser.address.city = "Pune";
+
+console.log(originalUser.name); // Asha
+console.log(originalUser.address.city); // Pune
 ```
 
-Top-level properties are copied, but nested objects are still shared.
+Why?
+
+`name` is a first-level property, so it is copied separately.
+
+But `address` is a nested object. In a shallow copy, the nested object reference is shared.
+
+Think of it like this:
+
+```txt
+originalUser.name  -> own value
+copiedUser.name    -> own value
+
+originalUser.address ─┐
+                      ├── same nested object
+copiedUser.address  ──┘
+```
+
+So changing:
 
 ```js
-copiedUser.address.city = "Mumbai";
-console.log(originalUser.address.city); // Mumbai
+copiedUser.name = "Ravi";
 ```
 
-Interview point: this is one of the most common object-copying interview questions.
+does not affect:
+
+```js
+originalUser.name;
+```
+
+But changing:
+
+```js
+copiedUser.address.city = "Pune";
+```
+
+also affects:
+
+```js
+originalUser.address.city;
+```
+
+because both objects share the same `address`.
+
+### Array Shallow Copy Example
+
+```js
+const users = [
+  { name: "Asha", city: "Hyderabad" },
+  { name: "Ravi", city: "Pune" },
+];
+
+const copiedUsers = [...users];
+
+copiedUsers[0].city = "Bengaluru";
+
+console.log(users[0].city); // Bengaluru
+```
+
+Why?
+
+The array is copied, but the objects inside the array are still shared.
+
+Correct immutable update:
+
+```js
+const updatedUsers = users.map((user, index) => {
+  if (index === 0) {
+    return {
+      ...user,
+      city: "Bengaluru",
+    };
+  }
+
+  return user;
+});
+
+console.log(users[0].city); // Hyderabad
+console.log(updatedUsers[0].city); // Bengaluru
+```
+
+Interview point: spread syntax and `Object.assign()` create shallow copies. This is one of the most common object-copying interview questions.
 
 ## 12. Deep Copy
 
-A deep copy also copies nested objects.
+A deep copy copies all nested levels also.
 
 ```js
-const deepCopy = structuredClone(deepOriginal);
+const originalUser = {
+  name: "Asha",
+  address: {
+    city: "Hyderabad",
+  },
+};
+
+const deepCopiedUser = structuredClone(originalUser);
+
+deepCopiedUser.address.city = "Pune";
+
+console.log(originalUser.address.city); // Hyderabad
+console.log(deepCopiedUser.address.city); // Pune
 ```
 
-`structuredClone` is useful for plain data such as objects, arrays, strings, numbers, booleans, `Date`, `Map`, and `Set`.
+Here, `address` is also copied separately.
+
+Visual:
+
+```txt
+originalUser.address   -> object 1
+deepCopiedUser.address -> object 2
+```
+
+So changing one does not affect the other.
+
+Modern better option:
+
+```js
+const copy = structuredClone(original);
+```
+
+`structuredClone()` is useful for many data types:
+
+- Object
+- Array
+- Date
+- Map
+- Set
+- String
+- Number
+- Boolean
+
+But it still does not clone functions.
 
 Interview point: `JSON.parse(JSON.stringify(obj))` is an older deep-copy trick, but it loses values such as functions, `undefined`, `Date` objects, `Map`, and `Set`.
+
+Quick summary:
+
+```txt
+Shallow copy:
+- Copies first level only
+- Nested objects are shared
+- Spread and Object.assign are shallow
+
+Deep copy:
+- Copies nested levels also
+- Original and copy are fully separate
+- structuredClone is the modern option for many normal data structures
+```
+
+Best interview answer:
+
+```txt
+A shallow copy copies only the first level of an object or array. Nested objects are still shared by reference. A deep copy copies nested objects also, so changes in the copy do not affect the original. Spread syntax and Object.assign create shallow copies. structuredClone can create deep copies for many normal data structures, while JSON.parse(JSON.stringify()) is an older method with limitations.
+```
 
 ### JSON Deep Copy
 

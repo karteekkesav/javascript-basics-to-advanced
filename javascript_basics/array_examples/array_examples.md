@@ -233,14 +233,44 @@ const ages = [12, 18, 25, 15, 30];
 const adults = ages.filter((age) => age >= 18);
 
 console.log(adults); // [ 18, 25, 30 ]
+console.log(ages); // [ 12, 18, 25, 15, 30 ]
 ```
 
 Use `filter` when you want fewer items than the original array.
 
-Interview point:
+`filter()` does not mutate the original array.
+
+It returns a new array with only the matching items.
+
+Original array:
 
 ```js
+[12, 18, 25, 15, 30]
+```
+
+Filtered array:
+
+```js
+[18, 25, 30]
+```
+
+So after this:
+
+```js
+const adults = ages.filter((age) => age >= 18);
+```
+
+`ages` still stays:
+
+```js
+[12, 18, 25, 15, 30]
+```
+
+Interview point:
+
+```txt
 filter = keep matching items
+filter is non-mutating
 ```
 
 ## 6. `reduce`
@@ -333,13 +363,13 @@ So `activeUser` becomes:
 Important difference:
 
 ```js
-find()
+find();
 ```
 
 returns one item.
 
 ```js
-filter()
+filter();
 ```
 
 returns all matching items.
@@ -356,8 +386,8 @@ Output:
 ```js
 [
   { id: 2, name: "Ravi", active: true },
-  { id: 3, name: "Meera", active: true }
-]
+  { id: 3, name: "Meera", active: true },
+];
 ```
 
 ## 8. `findIndex`
@@ -417,6 +447,130 @@ console.log(skills.indexOf("Node")); // -1
 ```
 
 If the value does not exist, it returns `-1`.
+
+If the array has the same value more than once, `indexOf()` returns the first matching index.
+
+```js
+const skills = ["HTML", "CSS", "JavaScript", "React", "JavaScript"];
+
+console.log(skills.indexOf("JavaScript")); // 2
+```
+
+Even though `"JavaScript"` appears again at index `4`, `indexOf()` stops at the first match.
+
+So the answer is:
+
+```txt
+It returns 2, the first index where "JavaScript" is found.
+```
+
+If you want the last matching index, use `lastIndexOf()`.
+
+```js
+console.log(skills.lastIndexOf("JavaScript")); // 4
+```
+
+If you want all matching indexes:
+
+```js
+const indexes = [];
+
+skills.forEach((skill, index) => {
+  if (skill === "JavaScript") {
+    indexes.push(index);
+  }
+});
+
+console.log(indexes); // [2, 4]
+```
+
+Interview point:
+
+```txt
+indexOf returns the first matching index.
+lastIndexOf returns the last matching index.
+To get all matching indexes, loop through the array and collect every matching index.
+```
+
+### `findIndex()` vs `indexOf()`
+
+Both return an index, but they are used differently.
+
+Use `indexOf()` when you already know the exact value.
+
+```js
+const skills = ["HTML", "CSS", "JavaScript"];
+
+console.log(skills.indexOf("CSS")); // 1
+console.log(skills.indexOf("React")); // -1
+```
+
+`indexOf()` is best for arrays of primitive values:
+
+```js
+["HTML", "CSS", "JavaScript"];
+[10, 20, 30];
+```
+
+Use `findIndex()` when you need to search using a condition.
+
+```js
+const users = [
+  { id: 1, name: "Asha" },
+  { id: 2, name: "Ravi" },
+  { id: 3, name: "Meera" },
+];
+
+const index = users.findIndex((user) => user.id === 2);
+
+console.log(index); // 1
+```
+
+`findIndex()` is useful for arrays of objects or complex conditions.
+
+Main difference:
+
+```txt
+indexOf()   -> finds exact value
+findIndex() -> finds index using condition
+```
+
+Example with objects:
+
+```js
+const users = [
+  { id: 1, name: "Asha" },
+  { id: 2, name: "Ravi" },
+];
+
+console.log(users.indexOf({ id: 2, name: "Ravi" })); // -1
+```
+
+Why `-1`?
+
+Because this object:
+
+```js
+{ id: 2, name: "Ravi" }
+```
+
+is a new object reference.
+
+It is not the same object stored inside the array.
+
+Correct way:
+
+```js
+const index = users.findIndex((user) => user.id === 2);
+
+console.log(index); // 1
+```
+
+Interview answer:
+
+```txt
+indexOf returns the index of an exact value and is mostly useful for primitive values. findIndex returns the index of the first element that satisfies a condition, so it is useful for objects and custom logic. Both return -1 if no match is found.
+```
 
 ## 12. `includes`
 
@@ -532,26 +686,26 @@ Here:
 Example comparison:
 
 ```js
-a = { name: "Ravi", marks: 82 }
-b = { name: "Asha", marks: 95 }
+a = { name: "Ravi", marks: 82 };
+b = { name: "Asha", marks: 95 };
 ```
 
 This part:
 
 ```js
-b.marks - a.marks
+b.marks - a.marks;
 ```
 
 becomes:
 
 ```js
-95 - 82
+95 - 82;
 ```
 
 The result is:
 
 ```js
-13
+13;
 ```
 
 Because the result is positive, `b` comes before `a`. So Asha comes before Ravi.
@@ -562,15 +716,15 @@ Final sorted array:
 [
   { name: "Asha", marks: 95 },
   { name: "Ravi", marks: 82 },
-  { name: "Meera", marks: 76 }
-]
+  { name: "Meera", marks: 76 },
+];
 ```
 
 Simple rule:
 
 ```js
-a.marks - b.marks // ascending order
-b.marks - a.marks // descending order
+a.marks - b.marks; // ascending order
+b.marks - a.marks; // descending order
 ```
 
 So this:
@@ -581,13 +735,153 @@ students.sort((a, b) => b.marks - a.marks);
 
 means: sort students from highest marks to lowest marks.
 
+### Sort Array of Strings
+
+For an array of strings:
+
+```js
+const names = ["Ravi", "Asha", "Meera"];
+```
+
+You can sort alphabetically using `sort()`:
+
+```js
+names.sort();
+
+console.log(names); // ["Asha", "Meera", "Ravi"]
+```
+
+Important point: `sort()` mutates the original array.
+
+So if you want to keep the original array unchanged, create a copy first:
+
+```js
+const names = ["Ravi", "Asha", "Meera"];
+
+const sortedNames = [...names].sort();
+
+console.log(sortedNames); // ["Asha", "Meera", "Ravi"]
+console.log(names); // ["Ravi", "Asha", "Meera"]
+```
+
+For safer string sorting, use `localeCompare()`:
+
+```js
+const names = ["Ravi", "Asha", "Meera"];
+
+const sortedNames = [...names].sort((a, b) => a.localeCompare(b));
+
+console.log(sortedNames); // ["Asha", "Meera", "Ravi"]
+```
+
+Reverse alphabetical order:
+
+```js
+const reverseSortedNames = [...names].sort((a, b) => b.localeCompare(a));
+
+console.log(reverseSortedNames); // ["Ravi", "Meera", "Asha"]
+```
+
+Interview answer:
+
+```txt
+For an array of strings, use sort() or sort((a, b) => a.localeCompare(b)) for A-Z sorting. Since sort() mutates the original array, use spread first if you want a new sorted array.
+```
+
 Sort objects by string:
 
 ```js
 students.sort((a, b) => a.name.localeCompare(b.name));
 ```
 
-`localeCompare` is useful for alphabetical sorting.
+This sorts the student objects by `name` in alphabetical order.
+
+Example array:
+
+```js
+const students = [
+  { name: "Ravi", marks: 82 },
+  { name: "Asha", marks: 95 },
+  { name: "Meera", marks: 76 },
+];
+```
+
+`sort()` compares two items at a time.
+
+Here:
+
+```js
+a;
+```
+
+is one student object, and:
+
+```js
+b;
+```
+
+is another student object.
+
+Example comparison:
+
+```js
+a = { name: "Ravi", marks: 82 };
+b = { name: "Asha", marks: 95 };
+```
+
+This part compares the names:
+
+```js
+a.name.localeCompare(b.name);
+```
+
+That becomes:
+
+```js
+"Ravi".localeCompare("Asha");
+```
+
+`localeCompare()` returns:
+
+```txt
+negative number -> a comes before b
+positive number -> a comes after b
+0               -> both are equal
+```
+
+Since `"Ravi"` comes after `"Asha"` alphabetically, it returns a positive number. So `"Asha"` comes before `"Ravi"`.
+
+Final sorted array:
+
+```js
+[
+  { name: "Asha", marks: 95 },
+  { name: "Meera", marks: 76 },
+  { name: "Ravi", marks: 82 },
+];
+```
+
+Simple meaning:
+
+```js
+students.sort((a, b) => a.name.localeCompare(b.name));
+```
+
+means:
+
+```txt
+Sort students alphabetically by name from A to Z.
+```
+
+For reverse order:
+
+```js
+students.sort((a, b) => b.name.localeCompare(a.name));
+```
+
+This sorts names from Z to A.
+
+Interview point: use `localeCompare()` when sorting strings, especially names, titles, cities, or labels.
 
 ## 17. `flat`
 
@@ -692,7 +986,7 @@ Step-by-step idea:
 Final result:
 
 ```js
-[1, 2, 3, 4, 5, 6, 7]
+[1, 2, 3, 4, 5, 6, 7];
 ```
 
 Interview point: if the interviewer says "do not use `flat`", recursive `reduce` is a strong answer because it works for any nesting depth.
@@ -736,9 +1030,9 @@ Explanation:
 Step-by-step idea:
 
 ```js
-value = 1 // result does not include 1, so push it
-value = 2 // result does not include 2, so push it
-value = 2 // result already includes 2, so skip it
+value = 1; // result does not include 1, so push it
+value = 2; // result does not include 2, so push it
+value = 2; // result already includes 2, so skip it
 ```
 
 Interview point: this approach is useful when the interviewer asks you to remove duplicates without using `Set`.
@@ -841,19 +1135,20 @@ This means:
 At the beginning, `count` is an empty object:
 
 ```js
-{}
+{
+}
 ```
 
 For the first `"k"`, JavaScript checks:
 
 ```js
-count["k"]
+count["k"];
 ```
 
 But `k` is not available in the object yet, so JavaScript returns:
 
 ```js
-undefined
+undefined;
 ```
 
 That is why this line:
@@ -879,7 +1174,7 @@ After the first `"k"`, the object becomes:
 
 ```js
 {
-  k: 1
+  k: 1;
 }
 ```
 
@@ -931,7 +1226,7 @@ Here, `fruit.name` is used as the object key.
 For the first item:
 
 ```js
-fruit = { name: "apple", color: "red" }
+fruit = { name: "apple", color: "red" };
 ```
 
 This line:
@@ -1101,7 +1396,8 @@ should become this:
 The `reduce` starts with an empty object:
 
 ```js
-{}
+{
+}
 ```
 
 That empty object is called `groups`.
@@ -1123,7 +1419,7 @@ For the first order:
 `order.status` is:
 
 ```js
-"delivered"
+"delivered";
 ```
 
 So this:
@@ -1142,7 +1438,7 @@ Since `groups["delivered"]` does not exist yet, it creates:
 
 ```js
 {
-  delivered: []
+  delivered: [];
 }
 ```
 
@@ -1156,9 +1452,7 @@ It pushes the current order into the `delivered` array:
 
 ```js
 {
-  delivered: [
-    { id: 1, status: "delivered", total: 1200 }
-  ]
+  delivered: [{ id: 1, status: "delivered", total: 1200 }];
 }
 ```
 
@@ -1167,7 +1461,7 @@ When another delivered order comes, `groups["delivered"]` already exists, so Jav
 Main idea:
 
 ```js
-groups[order.status]
+groups[order.status];
 ```
 
 uses the order status as the object key.
@@ -1175,9 +1469,9 @@ uses the order status as the object key.
 So:
 
 ```js
-"delivered" // groups.delivered
-"pending" // groups.pending
-"cancelled" // groups.cancelled
+"delivered"; // groups.delivered
+"pending"; // groups.pending
+"cancelled"; // groups.cancelled
 ```
 
 Simple meaning:
@@ -1255,7 +1549,7 @@ value = 6 -> max stays 7
 Final answer:
 
 ```js
-7
+7;
 ```
 
 Main logic:
@@ -1284,13 +1578,13 @@ Explanation:
 So this:
 
 ```js
-Math.max(...arrMax)
+Math.max(...arrMax);
 ```
 
 becomes:
 
 ```js
-Math.max(2, 5, 7, 5, 9)
+Math.max(2, 5, 7, 5, 9);
 ```
 
 Interview point: `Math.max(...arr)` is short and clean, but `reduce()` is useful when the interviewer wants to test array logic.
@@ -1374,13 +1668,13 @@ Explanation:
 After removing duplicates:
 
 ```js
-[12, 35, 1, 10, 34]
+[12, 35, 1, 10, 34];
 ```
 
 After sorting in descending order:
 
 ```js
-[35, 34, 12, 10, 1]
+[35, 34, 12, 10, 1];
 ```
 
 So:
@@ -1472,7 +1766,7 @@ So it is like:
 ```js
 const num = 12; // first iteration
 const num = 35; // second iteration
-const num = 1;  // third iteration
+const num = 1; // third iteration
 ```
 
 We are not changing `num`. JavaScript gives a new `num` for each array value.
@@ -1564,7 +1858,8 @@ const people = [
 The `reduce` method starts with this empty object:
 
 ```js
-{}
+{
+}
 ```
 
 That empty object is stored in `result`.
@@ -1572,7 +1867,7 @@ That empty object is stored in `result`.
 First loop:
 
 ```js
-person = { id: 1, name: "Asha" }
+person = { id: 1, name: "Asha" };
 ```
 
 This line runs:
@@ -1598,7 +1893,7 @@ Now `result` is:
 Second loop:
 
 ```js
-person = { id: 2, name: "Ravi" }
+person = { id: 2, name: "Ravi" };
 ```
 
 Since `person.id` is `2`, it becomes:
@@ -1619,7 +1914,7 @@ Now `result` is:
 Third loop:
 
 ```js
-person = { id: 3, name: "Meera" }
+person = { id: 3, name: "Meera" };
 ```
 
 Since `person.id` is `3`, it becomes:
@@ -1788,16 +2083,121 @@ Spread copies or combines arrays.
 ```js
 const frontend = ["HTML", "CSS"];
 const backend = ["Node", "Express"];
-const fullStack = [...frontend, "JavaScript", ...backend];
+const fullStack = [...frontend, "JavaScript", ...backend]; //[ 'HTML', 'CSS', 'JavaScript', 'Node', 'Express' ]
 ```
 
 Rest collects remaining values.
 
 ```js
-const [firstSkill, ...remainingSkills] = fullStack;
+const [firstSkill, ...remainingSkills] = fullStack; //HTML [ 'CSS', 'JavaScript', 'Node', 'Express' ]
 ```
 
 Interview point: spread creates a shallow copy.
+
+That means spread copies the first level of the array.
+
+For primitive values like numbers and strings, this usually feels like a full copy:
+
+```js
+const original = [1, 2, 3];
+const copy = [...original];
+
+copy[0] = 100;
+
+console.log(original); // [1, 2, 3]
+console.log(copy); // [100, 2, 3]
+```
+
+Here, changing `copy[0]` does not affect `original[0]`.
+
+But if the array contains objects or nested arrays, only the reference is copied.
+
+```js
+const users = [
+  { name: "Asha", city: "Hyderabad" },
+  { name: "Ravi", city: "Pune" },
+];
+
+const copiedUsers = [...users];
+
+copiedUsers[0].city = "Bengaluru";
+
+console.log(users[0].city); // Bengaluru
+console.log(copiedUsers[0].city); // Bengaluru
+```
+
+Why did both change?
+
+Because the array was copied, but the objects inside the array were not deeply copied.
+
+Think of it like this:
+
+```txt
+users       -> new array
+copiedUsers -> another new array
+
+But both arrays point to the same user objects inside.
+```
+
+This is shallow copy:
+
+```js
+const copiedUsers = [...users];
+```
+
+If you want to update one object without changing the original, copy that object too:
+
+```js
+const updatedUsers = users.map((user, index) => {
+  if (index === 0) {
+    return {
+      ...user,
+      city: "Bengaluru",
+    };
+  }
+
+  return user;
+});
+
+console.log(users[0].city); // Hyderabad
+console.log(updatedUsers[0].city); // Bengaluru
+```
+
+For deeply nested data, you must copy every level that changes.
+
+```js
+const state = [
+  {
+    name: "Asha",
+    address: {
+      city: "Hyderabad",
+    },
+  },
+];
+
+const updatedState = state.map((user, index) => {
+  if (index === 0) {
+    return {
+      ...user,
+      address: {
+        ...user.address,
+        city: "Bengaluru",
+      },
+    };
+  }
+
+  return user;
+});
+
+console.log(state[0].address.city); // Hyderabad
+console.log(updatedState[0].address.city); // Bengaluru
+```
+
+Best interview answer:
+
+```txt
+Spread creates a shallow copy. It copies the array itself, but nested objects or arrays are still shared by reference. To avoid mutation bugs, copy the nested object also.
+```
 
 ## 30. `concat` and `join`
 
@@ -1832,6 +2232,88 @@ const lettersFromString = Array.from("hello");
 console.log(lettersFromString); // [ "h", "e", "l", "l", "o" ]
 ```
 
+Here, `"hello"` is an iterable value.
+
+That means JavaScript can read it one character at a time.
+
+```txt
+h
+e
+l
+l
+o
+```
+
+So:
+
+```js
+Array.from("hello");
+```
+
+converts the string into this array:
+
+```js
+["h", "e", "l", "l", "o"]
+```
+
+Simple meaning:
+
+```txt
+Array.from() creates a real array from an iterable or array-like value.
+```
+
+### Create Array Using `Array.from()`
+
+You can also create a new array using an object with `length`.
+
+```js
+const numbers = Array.from({ length: 5 });
+
+console.log(numbers); // [ undefined, undefined, undefined, undefined, undefined ]
+```
+
+This creates an array with 5 positions.
+
+If you want actual values, pass a mapping function as the second argument.
+
+```js
+const numbers = Array.from({ length: 5 }, (_, index) => index + 1);
+
+console.log(numbers); // [1, 2, 3, 4, 5]
+```
+
+How it works:
+
+```txt
+length: 5 means create 5 items.
+index starts from 0.
+index + 1 creates values from 1 to 5.
+```
+
+Step by step:
+
+```txt
+index = 0 -> 0 + 1 -> 1
+index = 1 -> 1 + 1 -> 2
+index = 2 -> 2 + 1 -> 3
+index = 3 -> 3 + 1 -> 4
+index = 4 -> 4 + 1 -> 5
+```
+
+Another example: create even numbers.
+
+```js
+const evenNumbers = Array.from({ length: 5 }, (_, index) => (index + 1) * 2);
+
+console.log(evenNumbers); // [2, 4, 6, 8, 10]
+```
+
+Interview answer:
+
+```txt
+Array.from() converts iterable or array-like values into real arrays. It can convert strings into character arrays, and it can also create arrays using { length } with a mapping function.
+```
+
 ## 32. `at`
 
 `at` reads an item by index. It also supports negative indexes.
@@ -1862,6 +2344,113 @@ const arr = new Array(3).fill({});
 arr[0].name = "test";
 
 console.log(arr); // all objects are affected
+```
+
+You may expect only the first object to change:
+
+```js
+[
+  { name: "test" },
+  {},
+  {}
+]
+```
+
+But actual output is:
+
+```js
+[
+  { name: "test" },
+  { name: "test" },
+  { name: "test" }
+]
+```
+
+Why?
+
+This line:
+
+```js
+new Array(3).fill({})
+```
+
+does not create 3 separate objects.
+
+It creates one object:
+
+```js
+{}
+```
+
+and puts the same object reference in all 3 positions.
+
+Think of it like this:
+
+```txt
+arr[0] -> same object
+arr[1] -> same object
+arr[2] -> same object
+```
+
+So when you do:
+
+```js
+arr[0].name = "test";
+```
+
+you are changing that one shared object.
+
+Since all indexes point to the same object, all positions show the change.
+
+Reference check:
+
+```js
+console.log(arr[0] === arr[1]); // true
+console.log(arr[1] === arr[2]); // true
+```
+
+That means all three indexes point to the same object.
+
+Correct way if you want separate objects:
+
+```js
+const arr = Array.from({ length: 3 }, () => ({}));
+
+arr[0].name = "test";
+
+console.log(arr);
+```
+
+Output:
+
+```js
+[
+  { name: "test" },
+  {},
+  {}
+]
+```
+
+Why this works:
+
+```js
+() => ({})
+```
+
+creates a new object for every position.
+
+So:
+
+```txt
+arr[0] -> object 1
+arr[1] -> object 2
+arr[2] -> object 3
+```
+
+Interview answer:
+
+```txt
+fill({}) puts the same object reference in every array position. So changing one item changes all items. To create separate objects, use Array.from({ length: n }, () => ({})).
 ```
 
 ## 34. Mutation vs Non-Mutation
@@ -1920,7 +2509,7 @@ console.log(revArr); // [1, 2, 3, 4, 5]
 Why use spread?
 
 ```js
-[...revArr]
+[...revArr];
 ```
 
 creates a copy of the array. Then `reverse()` changes the copied array, not the original array.
@@ -1959,7 +2548,7 @@ i = 0 -> push 1
 Final result:
 
 ```js
-[5, 4, 3, 2, 1]
+[5, 4, 3, 2, 1];
 ```
 
 Best interview answer:
@@ -1974,6 +2563,89 @@ for (let i = revArr.length - 1; i >= 0; i--) {
 
 This shows that you understand indexes, loops, and array insertion.
 
+### Reverse Array Without Built-In Methods and Without `for` Loop
+
+If the interviewer says not to use built-in methods like `reverse()` and also says not to use a `for` loop, you can use recursion.
+
+```js
+const arr = ["b", "a", "d", "c"];
+
+function reverseArray(arr, index = arr.length - 1, result = []) {
+  if (index < 0) {
+    return result;
+  }
+
+  result.push(arr[index]);
+  return reverseArray(arr, index - 1, result);
+}
+
+console.log(reverseArray(arr)); // ["c", "d", "a", "b"]
+```
+
+How it works:
+
+```txt
+Start from the last index.
+Push each value into result.
+Move index backward using recursion.
+Stop when index becomes less than 0.
+```
+
+For this array:
+
+```js
+["b", "a", "d", "c"]
+```
+
+Indexes are:
+
+```txt
+0 -> "b"
+1 -> "a"
+2 -> "d"
+3 -> "c"
+```
+
+The first call starts at the last index:
+
+```js
+index = arr.length - 1;
+index = 4 - 1;
+index = 3;
+```
+
+Step by step:
+
+```txt
+index = 3 -> push "c" -> ["c"]
+index = 2 -> push "d" -> ["c", "d"]
+index = 1 -> push "a" -> ["c", "d", "a"]
+index = 0 -> push "b" -> ["c", "d", "a", "b"]
+index = -1 -> stop and return result
+```
+
+Final output:
+
+```js
+["c", "d", "a", "b"]
+```
+
+Important line:
+
+```js
+return reverseArray(arr, index - 1, result);
+```
+
+This calls the same function again with the previous index.
+
+That is called recursion.
+
+Interview answer:
+
+```txt
+If built-in methods and for loop are not allowed, use recursion. Start from the last index, push values into a result array, and call the function with index - 1 until the index becomes less than 0.
+```
+
 ## 36. Common Interview Problem: Find Missing Numbers
 
 Problem: find the missing numbers between the smallest and largest values in the array.
@@ -1985,7 +2657,7 @@ const missingNumbers = [];
 
 const min = Math.min(...arr);
 const max = Math.max(...arr);
-
+  
 for (let i = min; i <= max; i++) {
   if (!arr.includes(i)) {
     missingNumbers.push(i);
@@ -2006,19 +2678,19 @@ Explanation:
 For this array:
 
 ```js
-[1, 2, 4, 5, 7]
+[1, 2, 4, 5, 7];
 ```
 
 The loop checks:
 
 ```js
-1, 2, 3, 4, 5, 6, 7
+(1, 2, 3, 4, 5, 6, 7);
 ```
 
 Missing values are:
 
 ```js
-[3, 6]
+[3, 6];
 ```
 
 Interview point: this approach is simple and clear when you need all missing numbers in a range.
@@ -2049,6 +2721,185 @@ function twoSum(nums, target) {
 console.log(twoSum([2, 7, 11, 15], 9)); // [0, 1]
 ```
 
+### When to Use `< nums.length` vs `<= nums.length`
+
+This is a common loop confusion.
+
+Short rule:
+
+```txt
+Use i < nums.length when looping through array indexes.
+Use i <= something when you need to include the ending value in a number range.
+```
+
+Array indexes start from `0`.
+
+Example:
+
+```js
+const nums = [2, 7, 11, 15];
+```
+
+Length is:
+
+```js
+nums.length; // 4
+```
+
+But indexes are:
+
+```txt
+0 -> 2
+1 -> 7
+2 -> 11
+3 -> 15
+```
+
+The last valid index is:
+
+```js
+nums.length - 1; // 3
+```
+
+So the loop should be:
+
+```js
+for (let i = 0; i < nums.length; i++) {
+  console.log(nums[i]);
+}
+```
+
+This runs for:
+
+```txt
+i = 0
+i = 1
+i = 2
+i = 3
+```
+
+When `i = 4`, the condition becomes:
+
+```js
+4 < nums.length;
+4 < 4; // false
+```
+
+So the loop stops.
+
+That is correct because:
+
+```js
+nums[4]; // undefined
+```
+
+If you use `<= nums.length`:
+
+```js
+for (let i = 0; i <= nums.length; i++) {
+  console.log(nums[i]);
+}
+```
+
+This runs for:
+
+```txt
+i = 0
+i = 1
+i = 2
+i = 3
+i = 4
+```
+
+But index `4` does not exist.
+
+So output becomes:
+
+```js
+2
+7
+11
+15
+undefined
+```
+
+For arrays:
+
+```txt
+i < nums.length is correct.
+i <= nums.length is usually wrong.
+```
+
+Use `<=` when working with a number range and you want to include the ending number.
+
+Example:
+
+```js
+for (let i = 1; i <= 5; i++) {
+  console.log(i);
+}
+```
+
+Output:
+
+```js
+1
+2
+3
+4
+5
+```
+
+Here we want to include `5`, so `<=` is correct.
+
+Another example from missing numbers:
+
+```js
+for (let i = min; i <= max; i++) {
+  if (!arr.includes(i)) {
+    missingNumbers.push(i);
+  }
+}
+```
+
+If:
+
+```js
+min = 1;
+max = 7;
+```
+
+we want to check:
+
+```txt
+1, 2, 3, 4, 5, 6, 7
+```
+
+So `i <= max` is correct because `7` must be included.
+
+In the Two Sum example:
+
+```js
+for (let i = 0; i < nums.length; i++) {
+  for (let j = i + 1; j < nums.length; j++) {
+```
+
+This is correct because `i` and `j` are array indexes.
+
+If `nums.length` is `4`, valid indexes are only:
+
+```txt
+0, 1, 2, 3
+```
+
+So we must stop before `4`.
+
+Interview answer:
+
+```txt
+For array indexes, use i < array.length because the last valid index is array.length - 1. Use <= only for number ranges when the ending value should be included.
+```
+
 How it works:
 
 - Outer loop picks the first number.
@@ -2059,22 +2910,22 @@ How it works:
 Dry run:
 
 ```js
-nums = [2, 7, 11, 15]
-target = 9
+nums = [2, 7, 11, 15];
+target = 9;
 ```
 
 First outer loop:
 
 ```js
-i = 0
-nums[i] = 2
+i = 0;
+nums[i] = 2;
 ```
 
 Inner loop:
 
 ```js
-j = 1
-nums[j] = 7
+j = 1;
+nums[j] = 7;
 ```
 
 Check:
@@ -2088,7 +2939,7 @@ true
 So the answer is:
 
 ```js
-[0, 1]
+[0, 1];
 ```
 
 Interview answer:

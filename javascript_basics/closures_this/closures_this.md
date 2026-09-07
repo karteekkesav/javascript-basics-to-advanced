@@ -898,6 +898,98 @@ Each callback closes over its own currentValue.
 
 Modern interview point: today, prefer `let` for this problem. But knowing the IIFE solution is useful because older JavaScript code used this pattern before `let` existed.
 
+### Common Closure Problem and Fix
+
+The most common closure problem in interviews is the `var` loop problem.
+
+```js
+for (var i = 1; i <= 3; i++) {
+  setTimeout(() => {
+    console.log(i);
+  }, 1000);
+}
+```
+
+Expected output may look like:
+
+```js
+1
+2
+3
+```
+
+But actual output is:
+
+```js
+4
+4
+4
+```
+
+Why?
+
+```txt
+var is function-scoped.
+All setTimeout callbacks share the same i variable.
+By the time callbacks run, the loop is already finished.
+At that time, i is 4.
+```
+
+The closure is not copying `i` for every callback. It is remembering the same shared `i` variable.
+
+Best modern fix:
+
+```js
+for (let i = 1; i <= 3; i++) {
+  setTimeout(() => {
+    console.log(i);
+  }, 1000);
+}
+```
+
+Output:
+
+```js
+1
+2
+3
+```
+
+Why this works:
+
+```txt
+let creates a new binding for every loop iteration.
+Each callback closes over its own i.
+```
+
+Old fix using IIFE:
+
+```js
+for (var i = 1; i <= 3; i++) {
+  (function (currentValue) {
+    setTimeout(() => {
+      console.log(currentValue);
+    }, 1000);
+  })(i);
+}
+```
+
+Output:
+
+```js
+1
+2
+3
+```
+
+The IIFE creates a new function scope for each loop value.
+
+Interview answer:
+
+```txt
+The common closure problem is that closures remember variables from their lexical scope. In loops with var, all callbacks share the same variable, so they print the final value. We solve it using let, because let creates a new binding per iteration, or using an IIFE.
+```
+
 ## Closures with Async Callbacks
 
 ```js
@@ -1034,6 +1126,130 @@ handler(); // 100000
 
 Interview point: closures are not bad. The risk appears when long-lived closures keep large unused data alive.
 
+### Garbage Collection with Closures
+
+Garbage collection can come into closure discussions because closures can keep variables alive longer than expected.
+
+Normally, after a function finishes, its local variables can be removed from memory.
+
+But if an inner function still uses those variables, JavaScript keeps them alive.
+
+Example:
+
+```js
+function createHandler() {
+  const largeData = new Array(100000).fill("data");
+
+  return function handleClick() {
+    console.log(largeData.length);
+  };
+}
+
+const handler = createHandler();
+```
+
+Normally, after this function finishes:
+
+```js
+createHandler();
+```
+
+we may expect `largeData` to be removed.
+
+But this returned function still uses `largeData`:
+
+```js
+return function handleClick() {
+  console.log(largeData.length);
+};
+```
+
+So JavaScript cannot garbage collect `largeData`.
+
+Why?
+
+```txt
+largeData is still reachable through the closure.
+```
+
+As long as this exists:
+
+```js
+const handler = createHandler();
+```
+
+the returned function exists, and it remembers `largeData`.
+
+So `largeData` stays in memory.
+
+If we remove the reference:
+
+```js
+let handler = createHandler();
+
+handler(); // 100000
+
+handler = null;
+```
+
+Now the returned function is no longer reachable.
+
+So the closure can be garbage collected, and `largeData` can also be removed from memory.
+
+### Real-World Memory Leak Example
+
+Event listeners can accidentally keep closures alive.
+
+```js
+function attachListener(button) {
+  const largeData = new Array(100000).fill("data");
+
+  function handleClick() {
+    console.log(largeData.length);
+  }
+
+  button.addEventListener("click", handleClick);
+}
+```
+
+Here, the event listener keeps `handleClick` alive.
+
+`handleClick` remembers `largeData`.
+
+So `largeData` also stays alive.
+
+To resolve this, remove the event listener when it is no longer needed.
+
+```js
+function attachListener(button) {
+  const largeData = new Array(100000).fill("data");
+
+  function handleClick() {
+    console.log(largeData.length);
+  }
+
+  button.addEventListener("click", handleClick);
+
+  return function cleanup() {
+    button.removeEventListener("click", handleClick);
+  };
+}
+
+const cleanup = attachListener(button);
+
+cleanup();
+```
+
+After cleanup, the event listener no longer keeps the closure alive.
+
+Also avoid capturing large unused data inside long-lived callbacks.
+
+Interview answer:
+
+```txt
+Yes, closures are related to garbage collection because a closure keeps its lexical environment alive. If a closed-over variable is still reachable through a function, it will not be garbage collected. This is useful for private state, but it can cause memory leaks if long-lived closures keep large unused data.
+```
+
 ## Stale Closure
 
 A stale closure happens when a function remembers an old value while newer values exist somewhere else.
@@ -1057,6 +1273,28 @@ console.log(currentValue); // new
 The logger remembers the value passed at creation time.
 
 Frontend interview point: stale closures often appear in React when effects, callbacks, or timers capture old state.
+
+How to resolve stale closure:
+
+Pass the latest value when calling the function, or recreate the closure with the new value.
+
+```js
+const logStatus = (value) => {
+  console.log(value);
+};
+
+let status = "pending";
+status = "completed";
+
+logStatus(status); // completed
+```
+
+Simple idea:
+
+```txt
+Do not depend on an old closed-over value if the latest value is needed.
+Pass the latest value or create a fresh closure.
+```
 
 ## Lexical Scope
 
@@ -1238,6 +1476,306 @@ console.log(boundIntroduce("Bengaluru", "Senior Frontend Developer"));
 - `call`: passes arguments one by one.
 - `apply`: passes arguments as an array.
 - `bind`: returns a new function with fixed `this`.
+
+### When `call` and `apply` Are Useful
+
+`call` and `apply` are useful when you want to run a function immediately with a specific `this` value.
+
+Simple difference:
+
+```txt
+call  -> passes arguments one by one
+apply -> passes arguments as an array
+```
+
+Syntax:
+
+```js
+fn.call(thisValue, arg1, arg2);
+fn.apply(thisValue, [arg1, arg2]);
+```
+
+### Real-Time Scenario 1: Borrowing a Method
+
+Sometimes two objects have similar data, but only one object has the method.
+
+```js
+const user = {
+  name: "Asha",
+  introduce(city, role) {
+    console.log(`${this.name} from ${city} works as ${role}`);
+  },
+};
+
+const employee = {
+  name: "Ravi",
+};
+```
+
+`employee` does not have `introduce`.
+
+But we can borrow `user.introduce` using `call`.
+
+```js
+user.introduce.call(employee, "Hyderabad", "Frontend Developer");
+// Ravi from Hyderabad works as Frontend Developer
+```
+
+Step by step:
+
+```js
+user.introduce.call(employee, "Hyderabad", "Frontend Developer");
+```
+
+means:
+
+```txt
+Run user.introduce immediately.
+Inside introduce, this should be employee.
+city = "Hyderabad"
+role = "Frontend Developer"
+```
+
+So inside the function:
+
+```js
+this.name
+```
+
+becomes:
+
+```js
+employee.name
+```
+
+### Same Example with `apply`
+
+Use `apply` when arguments are already in an array.
+
+```js
+const args = ["Pune", "UI Engineer"];
+
+user.introduce.apply(employee, args);
+// Ravi from Pune works as UI Engineer
+```
+
+Step by step:
+
+```js
+user.introduce.apply(employee, args);
+```
+
+means:
+
+```txt
+Run user.introduce immediately.
+Inside introduce, this should be employee.
+Pass args array as function arguments.
+```
+
+So:
+
+```js
+args = ["Pune", "UI Engineer"];
+```
+
+becomes:
+
+```js
+city = "Pune";
+role = "UI Engineer";
+```
+
+### Real-Time Scenario 2: Reusing a Utility Function
+
+You can reuse one function for different objects.
+
+```js
+function getProfile(label) {
+  return `${label}: ${this.name} - ${this.role}`;
+}
+
+const admin = {
+  name: "Meera",
+  role: "Admin",
+};
+
+const customer = {
+  name: "Kiran",
+  role: "Customer",
+};
+
+console.log(getProfile.call(admin, "Profile"));
+console.log(getProfile.call(customer, "Profile"));
+```
+
+Output:
+
+```js
+Profile: Meera - Admin
+Profile: Kiran - Customer
+```
+
+Here, one function is reused for multiple objects.
+
+### Real-Time Scenario 3: Event Handler with Custom Context
+
+Sometimes you want to call a handler manually with a specific object as `this`.
+
+```js
+function handleClick(action) {
+  console.log(`${this.label} button clicked for ${action}`);
+}
+
+const saveButton = {
+  label: "Save",
+};
+
+handleClick.call(saveButton, "profile update");
+// Save button clicked for profile update
+```
+
+### Real-Time Scenario 4: Array Methods on Array-Like Data
+
+Older JavaScript examples use `call` to use array methods on array-like objects.
+
+```js
+function printArguments() {
+  const args = Array.prototype.slice.call(arguments);
+
+  console.log(args);
+}
+
+printArguments("React", "JavaScript", "CSS");
+```
+
+Output:
+
+```js
+["React", "JavaScript", "CSS"]
+```
+
+Step by step:
+
+```js
+Array.prototype.slice.call(arguments);
+```
+
+means:
+
+```txt
+Borrow slice method from arrays.
+Run it with arguments as this.
+Convert arguments into a real array.
+```
+
+Modern JavaScript usually uses rest parameters:
+
+```js
+function printArguments(...args) {
+  console.log(args);
+}
+```
+
+But interviewers may still ask the old pattern.
+
+### Real-Time Scenario 5: Finding Max Number with `apply`
+
+Before spread syntax, `apply` was commonly used with `Math.max`.
+
+```js
+const numbers = [10, 50, 20];
+
+const max = Math.max.apply(null, numbers);
+
+console.log(max); // 50
+```
+
+Why `apply`?
+
+`Math.max` expects separate arguments:
+
+```js
+Math.max(10, 50, 20);
+```
+
+But we have an array:
+
+```js
+[10, 50, 20]
+```
+
+`apply` passes the array values as individual arguments:
+
+```js
+Math.max.apply(null, numbers);
+```
+
+Modern way:
+
+```js
+Math.max(...numbers);
+```
+
+### `call` vs `apply`
+
+```js
+function introduce(city, role) {
+  console.log(`${this.name} from ${city} works as ${role}`);
+}
+
+const person = {
+  name: "Asha",
+};
+
+introduce.call(person, "Hyderabad", "Developer");
+introduce.apply(person, ["Hyderabad", "Developer"]);
+```
+
+Both output:
+
+```js
+Asha from Hyderabad works as Developer
+```
+
+Only argument passing is different:
+
+```txt
+call  -> arguments one by one
+apply -> arguments as an array
+```
+
+### Arrow Function Warning
+
+`call` and `apply` cannot change `this` in arrow functions.
+
+```js
+const user = {
+  name: "Asha",
+};
+
+const showName = () => {
+  console.log(this.name);
+};
+
+showName.call(user); // undefined
+showName.apply(user); // undefined
+```
+
+Reason:
+
+```txt
+Arrow functions do not have their own this.
+They capture this from the outer lexical scope.
+```
+
+Use normal functions when you need dynamic `this`.
+
+Best interview answer:
+
+```txt
+call and apply are used to immediately invoke a function with a specific this value. call passes arguments individually, while apply passes arguments as an array. They are useful for method borrowing, reusing utility functions with different objects, calling handlers with a custom context, using array methods on array-like objects, and older patterns like Math.max.apply(null, numbers).
+```
 
 ## Common Output Questions
 
